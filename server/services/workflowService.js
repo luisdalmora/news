@@ -1,0 +1,105 @@
+import { sources } from '../config/sources.js';
+import { rssService } from './rssService.js';
+import { deduplicateNews } from '../utils/deduplicateNews.js';
+import { aiService } from './aiService.js';
+import { discordService } from './discordService.js';
+import { storageService } from './storageService.js';
+import { logger } from './loggerService.js';
+import { getBrazilTime } from '../utils/timezone.js';
+
+export const workflowService = {
+  async run() {
+    const startTime = Date.now();
+    logger.info('workflow', 'Iniciando execução do Nintendo Pulse...');
+
+    try {
+      // 1. Coleta RSS
+      const rawItems = await rssService.fetchAll(sources);
+      const totalCollected = rawItems.length;
+      logger.info('workflow', `Total coletado bruto: ${totalCollected}`);
+
+      // 2. Deduplicação e normalização
+      let items = deduplicateNews(rawItems);
+      const totalAfterDedup = items.length;
+      logger.info('workflow', `Total após deduplicação: ${totalAfterDedup}`);
+
+      // 3. Integração com IA (Apenas as X primeiras pra não estourar cota)
+      // O resto fica com fallback
+      let aiProcessedCount = 0;
+      let aiFailedCount = 0;
+      let aiDisabled = !process.env.GEMINI_API_KEY;
+
+      const enrichedItems = [];
+      for (const item of items) {
+        // Envia pra IA apenas de alto impacto ou recentes (limite de 10 por run)
+        if (!aiDisabled && aiProcessedCount < 10 && item.impactLevel === 'Alto') {
+          const enriched = await aiService.enrichNews(item);
+          enrichedItems.push(enriched);
+          if (enriched.aiStatus === 'success') aiProcessedCount++;
+          else aiFailedCount++;
+          
+          // Delay anti-rate limit da Gemini
+          await new Promise(r => setTimeout(r, 1500));
+        } else {
+          enrichedItems.push({
+            ...item,
+            aiStatus: aiDisabled ? 'disabled' : 'skipped'
+          });
+        }
+      }
+
+      // 4. Integração com Discord
+      const discordResult = await discordService.sendNews(enrichedItems);
+
+      // 5. Salvar Dados
+      const totalWithImage = enrichedItems.filter(i => i.imageType !== 'fallback').length;
+      
+      const payload = {
+        updatedAt: new Date().toISOString(),
+        updatedAtBrazil: getBrazilTime(),
+        total: enrichedItems.length,
+        items: enrichedItems
+      };
+
+      await storageService.saveLatestNews(payload);
+
+      // 6. Salvar Status
+      const durationMs = Date.now() - startTime;
+      const executionStatus = {
+        lastRunAt: payload.updatedAt,
+        lastRunAtBrazil: payload.updatedAtBrazil,
+        status: 'success',
+        totalCollected,
+        totalAfterDedup,
+        totalWithImage,
+        totalWithoutImage: totalAfterDedup - totalWithImage,
+        aiStatus: aiDisabled ? 'disabled' : (aiFailedCount > 0 ? 'partial' : 'success'),
+        aiProcessedCount,
+        discordStatus: discordResult.status,
+        discordSent: discordResult.sent,
+        durationMs,
+        errors: logger.getErrors()
+      };
+
+      await storageService.saveExecutionStatus(executionStatus);
+
+      logger.info('workflow', `Execução concluída com sucesso em ${durationMs}ms`);
+      return executionStatus;
+
+    } catch (error) {
+      logger.error('workflow', 'Falha crítica na execução do workflow', error);
+      
+      const durationMs = Date.now() - startTime;
+      const errorStatus = {
+        lastRunAt: new Date().toISOString(),
+        lastRunAtBrazil: getBrazilTime(),
+        status: 'failed',
+        durationMs,
+        errors: logger.getErrors()
+      };
+      
+      await storageService.saveExecutionStatus(errorStatus);
+      throw error;
+    }
+  }
+};

@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+.DS_Store
+.vercel
+.vercel/output
+.env
+.env.local
+backend/.env
+backend/node_modules
