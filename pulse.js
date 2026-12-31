@@ -1,7 +1,7 @@
 import {patches} from './referencias.js'
 import may from './maio.js'
 import games from './catalog.js'
-import {norm,classify,compare,merge,franchises,day} from './monitor.js'
+import {norm,classify,compare,merge,franchises,day,inScope} from './monitor.js'
 const root=document.querySelector('#app'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const tabs=['Início','Meus jogos','Notícias','Atualizações','DLCs','Calendário','Desempenho','Histórico']
 let tab='Início',q='',filter='',sel='',pinned=false,items=[],updated='',status='Buscando publicações…',limit=24,db,settings={},date='',platform=''
@@ -31,15 +31,15 @@ function detail(g){
  <h2>Histórico do jogo</h2>${articles(all.filter(x=>monitored(g,x)))}`
 }
 function draw(){
- const today=day(new Date().toISOString()),recent=items.filter(x=>Date.now()-Date.parse(x.pubDate)<86400000&&Date.parse(x.pubDate)<=Date.now()),news=recent.filter(relevant)
+ const today=day(new Date().toISOString()),recent=items.filter(x=>inScope(x)&&Date.now()-Date.parse(x.pubDate)<86400000&&Date.parse(x.pubDate)<=Date.now()),news=recent.filter(relevant)
  let gs=games.filter(g=>(!pinned||prefs(g).star)&&(!platform||g.records.includes(platform))&&norm(g.name).includes(norm(q))).sort((a,b)=>Number(!!prefs(b).star)-Number(!!prefs(a).star)||a.name.localeCompare(b.name,'pt'))
- let feed=items.filter(x=>(!q||norm([x.title,x.translatedTitle,x.summary,x.summaryPtBr,x.sourceInfo?.name].join(' ')).includes(norm(q)))&&(!filter||x.tags.includes(filter)||x.families.includes(filter)||filter==='Meus jogos'&&relevant(x)||filter==='Favoritos'&&x.ids.some(id=>prefs(byId(id)).star&&monitored(byId(id),x))))
+ let feed=items.filter(x=>(tab==='Histórico'||filter==='Todas as fontes'||inScope(x))&&(!q||norm([x.title,x.translatedTitle,x.summary,x.summaryPtBr,x.sourceInfo?.name].join(' ')).includes(norm(q)))&&(!filter||filter==='Todas as fontes'||x.tags.includes(filter)||x.families.includes(filter)||filter==='Meus jogos'&&relevant(x)||filter==='Favoritos'&&x.ids.some(id=>prefs(byId(id)).star&&monitored(byId(id),x))))
  let pane=''
  if(sel)pane=detail(byId(sel))
  else if(tab==='Início'){
  const picks=games.filter(g=>prefs(g).star||news.some(x=>x.ids.includes(g.id)))
  for(let g of games)if(picks.length<6&&!picks.includes(g))picks.push(g)
- pane=`<section class="hero">${stamp('RESUMO  /  ÚLTIMAS 24 HORAS')}<h1>${news.length?news.length+' novidades na sua coleção':'Seu radar de jogos'}</h1><p>${recent.length} notícias · ${recent.filter(x=>x.tags.includes('Atualizações')).length} atualizações · ${recent.filter(x=>x.tags.includes('DLCs')).length} DLCs</p><button data-tab="Meus jogos">Ver os ${games.length} jogos →</button></section><h2>Em acompanhamento</h2>${grid(picks.slice(0,6))}<h2>${news.length?'Na sua biblioteca':'Últimas publicações disponíveis'}</h2>${articles((news.length?news:items).slice(0,8))}`
+ pane=`<section class="hero">${stamp('RESUMO  /  ÚLTIMAS 24 HORAS')}<h1>${news.length?news.length+' novidades na sua coleção':'Seu radar de jogos'}</h1><p>${recent.length} notícias · ${recent.filter(x=>x.tags.includes('Atualizações')).length} atualizações · ${recent.filter(x=>x.tags.includes('DLCs')).length} DLCs</p><button data-tab="Meus jogos">Ver os ${games.length} jogos →</button></section><h2>Em acompanhamento</h2>${grid(picks.slice(0,6))}<h2>${news.length?'Na sua biblioteca':'Últimas publicações disponíveis'}</h2>${articles((news.length?news:items.filter(inScope)).slice(0,8))}`
  }else if(tab==='Meus jogos')pane=`<div class="tools"><button id="favorites" class="${pinned?'active':''}">★ Favoritos</button><select id="platform">${option(['Todas as origens','Switch','Switch 2','Epic'],platform)}</select>${stamp(gs.length+(gs.length===1?' jogo':' jogos')+' · 183 registros do perfil')}</div>`+(gs.length?grid(gs):empty('Nenhum jogo encontrado.'))
  else{
  if(!['Notícias','Histórico'].includes(tab))feed=feed.filter(x=>x.tags.includes(tab))
@@ -49,6 +49,13 @@ function draw(){
  let prior=feed.filter(x=>x.date===prev);feed=feed.filter(x=>x.date===d)
  pane=`<div class="tools"><input type="date" id="date" value="${d}"><a href="/arquivo.html">Relatório original de 16/09/2026 ↗</a><button id="may">Acervo de maio</button></div><p>${feed.length} publicações · ${days.includes(prev)?prior.length+' no dia anterior':'Sem dados do dia anterior'}</p>`
  }
+ if(tab==='Atualizações'){
+ let checks=games.flatMap(g=>[...new Set([...g.records,'Switch','Switch 2'])].flatMap(plat=>{
+ const v=prefs(g)[plat],ref=feed.find(x=>x.ids.includes(g.id)&&x.official&&x.revision&&x.platform===plat)
+ return v&&ref&&compare(v,ref.version)==='Versão mais recente publicada'?['<button class="chip" data-game="'+esc(g.id)+'">'+esc(g.name)+' · '+esc(plat)+' · '+esc(v)+' → '+esc(ref.version)+'</button>']:[]
+ }))
+ pane='<h2>Versões para conferir</h2>'+(checks.join(' ')||empty('Nenhuma diferença confirmada. Salve sua versão na ficha de cada jogo para comparar.'))+'<h2>Publicações por data</h2>'
+ }
  if(tab==='Calendário'){
  let dated=feed.filter(x=>x.eventDate>=today).sort((a,b)=>a.eventDate.localeCompare(b.eventDate))
  pane='<h2>Datas futuras citadas nas fontes</h2>'+ (dated.map(x=>'<p>'+dt(x.eventDate)+' · '+link(x.link,x.title)+'</p>').join('')||empty('Nenhuma data futura em formato confirmado.'))+'<h2>Anúncios e eventos por publicação</h2>'
@@ -56,7 +63,7 @@ function draw(){
  pane+=articles(feed)
  }
  root.innerHTML=`<header><div><b><i>◉</i> Nintendo Pulse</b><a href="/?classico">Painel clássico ↗</a></div><nav>${tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===tab?'active':'')+'">'+t+'</button>').join('')}</nav></header><main><aside>${esc(status)} ${updated?' · '+esc(new Date(updated).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})):''}<button id="refresh">↻ Atualizar</button></aside>
- ${sel||tab==='Início'?'':'<h1>'+tab+'</h1><div class="tools"><input type="search" placeholder="Pesquisar…" id="q" value="'+esc(q)+'">'+(tab==='Meus jogos'?'':'<select id="filter">'+option(['Tudo','Meus jogos','Favoritos','Oficiais','Rumores','Desmentidos','Problemas','Trailers',...franchises],filter)+'</select>')+'</div>'}${pane}<footer>${link('https://yourgamerprofile.com/Dalmoras?view=games&tab=all','Perfil Dalmoras')} · Lista importada em 31/12/2026 · Preferências neste navegador</footer></main>`
+ ${sel||tab==='Início'?'':'<h1>'+tab+'</h1><div class="tools"><input type="search" placeholder="Pesquisar…" id="q" value="'+esc(q)+'">'+(tab==='Meus jogos'?'':'<select id="filter">'+option(['Nintendo e coleção','Todas as fontes','Meus jogos','Favoritos','Oficiais','Rumores','Desmentidos','Problemas','Trailers',...franchises],filter)+'</select>')+'</div>'}${pane}<footer>${link('https://yourgamerprofile.com/Dalmoras?view=games&tab=all','Perfil Dalmoras')} · Lista importada em 31/12/2026 · Preferências neste navegador</footer></main>`
 }
 function saveStore(k,v){if(!db)return;try{db.transaction('pulse','readwrite').objectStore('pulse').put(v,k)}catch{status='Falha ao salvar localmente'}}
 function change(p){settings[sel]={...settings[sel],...p};saveStore('settings',settings);try{localStorage.setItem('pulse.v2',JSON.stringify(settings))}catch{}draw()}
@@ -83,13 +90,13 @@ root.onchange=({target:t})=>{
  if(t.id==='date')date=t.value
  if(['filter','platform','date'].includes(t.id))draw()
 }
-root.oninput=({target:t})=>{if(t.id==='q'){q=t.value;draw();document.querySelector('#q').focus()}}
+root.oninput=({target:t})=>{if(t.id==='q'){q=t.value;const pos=t.selectionStart;draw();const input=document.querySelector('#q');input.focus();input.setSelectionRange(pos,pos)}}
 async function refresh(force=false){
  const load=async path=>{let r=await fetch(path,{cache:force?'reload':'default',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
  let data=(await Promise.allSettled([load('/api/news')])).map(r=>r.value).filter(d=>Array.isArray(d?.items)&&d.items.length)
  if(!data.length){try{const d=await load('/boletim.json');if(d.items?.length)data=[d]}catch{}}
  if(data.length){
- let raw=merge([...data.flatMap(d=>d.items),...patches(),...may,...items]).slice(0,3200)
+ let raw=merge([...data.flatMap(d=>d.items),...patches(),...may]).slice(0,3200)
  updated=data.map(x=>x.updatedAt).filter(Boolean).sort().pop()
  items=raw.map(classify);saveStore('feed',{raw,updated});status=items.length+' publicações no histórico'
  }else status=items.length?'Sem conexão com as fontes · cópia local':'Coleta indisponível · biblioteca disponível'

@@ -17,10 +17,10 @@ export const day=d=>isNaN(Date.parse(d))?'':new Date(d).toLocaleDateString('sv-S
 export function classify(x){
  const t=norm(x.title), s=norm(x.title+' '+(x.summary||'')), tags=[]
  const test=(re,label)=>{if(re.test(s))tags.push(label)}
- test(/\b(update|updates|atualizacao|patch|hotfix|version|versao|correcao)\b/,'Atualizações')
+ test(/\b(update|updates|atualizacao|patch|hotfix|version [0-9]+|versao [0-9]+|correcao|atualizacoes|patches)\b/,'Atualizações')
  test(/\b(dlc|expansion|expansao|season pass|conteudo adicional)\b/,'DLCs')
  test(/\b(launch|launches|releases|release date|lancamento|chega|estreia|adiado|delayed|evento|event|direct|showcase)\b/,'Calendário')
- test(/\b(fps|frame rate|performance|desempenho|resolucao|resolution|dock|portatil|compatibilidade|benchmark|digital foundry|[0-9]+fps|[0-9]+p)\b/,'Desempenho')
+ test(/\b(fps|frame rate|performance|desempenho|resolucao|resolution|dock mode|modo portatil|retrocompatibilidade|benchmark|digital foundry|[0-9]+fps|[0-9]+p)\b/,'Desempenho')
  test(/\b(crash|bug|bugs|fixes|falha|instabilidade|problema|correcoes|outage)\b/,'Problemas')
  test(/\b(trailer|teaser)\b/,'Trailers')
  test(/\b(debunked|desmentido|desmente|nega|denies)\b/,'Desmentidos')
@@ -55,4 +55,9 @@ export function merge(items){
  titles.add(title);urls.add(identity);result.push(x)
  }catch{}
  }return result
+}
+
+export function inScope(x){
+ const text=norm(x.title+' '+(x.summary||''))
+ return Boolean(x.revision||x.ids.length||x.families.length||/\b(nintendo|switch|eshop|joy con|amiibo|gamecube|wii|pokopia)\b/.test(text)||['Nintendo Life','Nintendo Everything','My Nintendo News','GoNintendo','Universo Nintendo','Serebii','Pokémon Blast News'].includes(x.sourceInfo?.name))
 }
