@@ -1,6 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
-import { put } from '@vercel/blob';
+import { put, list } from '@vercel/blob';
 
 const STORAGE_DRIVER = process.env.STORAGE_DRIVER || 'local';
 const DATA_DIR = path.join(process.cwd(), '.data');
@@ -49,7 +49,7 @@ export const storageService = {
     if (STORAGE_DRIVER === 'vercel-blob') {
       try {
         // Usa a URL pública do blob se disponível ou faz fetch na API
-        const response = await fetch(`https://${process.env.VERCEL_PROJECT_ID}.public.blob.vercel-storage.com/latest.json`);
+        const {blobs} = await list({prefix:'latest.json'}); const blob = blobs.find(b => b.pathname === 'latest.json'); if (!blob) return null; const response = await fetch(blob.url);
         if (!response.ok) return null;
         return await response.json();
       } catch (err) {
@@ -90,7 +90,7 @@ export const storageService = {
 
     if (STORAGE_DRIVER === 'vercel-blob') {
        try {
-        const response = await fetch(`https://${process.env.VERCEL_PROJECT_ID}.public.blob.vercel-storage.com/status.json`);
+        const {blobs} = await list({prefix:'status.json'}); const blob = blobs.find(b => b.pathname === 'status.json'); if (!blob) return null; const response = await fetch(blob.url);
         if (!response.ok) return null;
         return await response.json();
       } catch (err) {

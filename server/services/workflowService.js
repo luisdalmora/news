@@ -7,6 +7,7 @@ import { storageService } from './storageService.js';
 import { logger } from './loggerService.js';
 import { getBrazilTime } from '../utils/timezone.js';
 
+import {classify} from '../../monitor.js';
 export const workflowService = {
   async run() {
     const startTime = Date.now();
@@ -19,7 +20,13 @@ export const workflowService = {
       logger.info('workflow', `Total coletado bruto: ${totalCollected}`);
 
       // 2. Deduplicação e normalização
-      let items = deduplicateNews(rawItems);
+      if (!rawItems.length) throw Error('Nenhuma fonte retornou dados');
+      const previous = await storageService.getLatestNews();
+      const existing = new Map((previous?.items || []).map(i => [i.link,i]));
+      let items = deduplicateNews(rawItems).map(item => {
+        const c = classify(item);
+        return {...item,franchise:c.families[0] || item.franchise, impactLevel:c.ids.length?'Alto':item.impactLevel, tracked:c.ids.length>0}
+      }).sort((a,b)=>Number(b.tracked)-Number(a.tracked));
       const totalAfterDedup = items.length;
       logger.info('workflow', `Total após deduplicação: ${totalAfterDedup}`);
 
@@ -32,7 +39,9 @@ export const workflowService = {
       const enrichedItems = [];
       for (const item of items) {
         // Envia pra IA apenas de alto impacto ou recentes (limite de 10 por run)
-        if (!aiDisabled && aiProcessedCount < 10 && item.impactLevel === 'Alto') {
+        if (existing.get(item.link)?.aiStatus === 'success') {
+          enrichedItems.push({...existing.get(item.link),franchise:item.franchise});
+        } else if (!aiDisabled && aiProcessedCount + aiFailedCount < Number(process.env.PULSE_AI_LIMIT || 10) && item.impactLevel === 'Alto') {
           const enriched = await aiService.enrichNews(item);
           enrichedItems.push(enriched);
           if (enriched.aiStatus === 'success') aiProcessedCount++;
@@ -49,7 +58,7 @@ export const workflowService = {
       }
 
       // 4. Integração com Discord
-      const discordResult = await discordService.sendNews(enrichedItems);
+      const discordResult = await discordService.sendNews(enrichedItems.filter(x=>!existing.has(x.link)));
 
       // 5. Salvar Dados
       const totalWithImage = enrichedItems.filter(i => i.imageType !== 'fallback').length;

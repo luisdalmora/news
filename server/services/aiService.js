@@ -41,7 +41,12 @@ export const aiService = {
 
       return {
         ...item,
-        ...aiData,
+        translatedTitle: String(aiData.translatedTitle||item.title),
+        summaryPtBr: String(aiData.summaryPtBr||item.summary),
+        tags: Array.isArray(aiData.tags)?aiData.tags.map(String):[],
+        impactLevel: ['Alto','Médio','Baixo'].includes(aiData.impactLevel)?aiData.impactLevel:item.impactLevel,
+        isRumor: item.isRumor || aiData.isRumor===true,
+        rumorConfidence: aiData.rumorConfidence,
         aiStatus: 'success'
       };
     } catch (error) {
