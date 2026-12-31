@@ -1,3 +1,5 @@
+import {refs,patches} from './referencias.js'
+import {load} from 'cheerio'
 import {sources} from './server/config/sources.js'
 import {categoryService} from './server/services/categoryService.js'
 import {createStableId} from './server/utils/createStableId.js'
@@ -39,5 +41,24 @@ if(process.env.GEMINI_API_KEY){
  if(r.aiStatus==='success'&&typeof r.translatedTitle==='string'&&typeof r.summaryPtBr==='string')Object.assign(i,{translatedTitle:r.translatedTitle,summaryPtBr:r.summaryPtBr,aiStatus:'success'})
  }
 }
+
+let parsed=0
+for(const [name,platform,url,list] of refs){
+ try{
+ const r=await fetch(url,{signal:AbortSignal.timeout(7500)})
+ if(!r.ok)continue
+ const $=load(await r.text())
+ const text=$('body').text().replace(/\s+/g,' ')
+ let found=false
+ for(const m of text.matchAll(/(?:Ver\.|Version)\s*(\d+(?:\.\d+)+)\s*\(\s*Released\s+(\d+ \w+ \d{4})\)/gi)){
+ if(!(Date.parse(m[2])<=Date.now()))continue
+ found=true
+ if(!list.some(([v])=>v===m[1]))list.push([m[1],m[2]])
+ }
+ if(found)parsed++
+ }catch{}
+}
+console.log(parsed,'páginas de versões lidas de',refs.length)
+items=merge([...patches(),...(previous.items||[]).filter(i=>i.revision),...items])
 fs.writeFileSync('boletim.json',JSON.stringify({updatedAt:new Date().toISOString(),ok,channels:channels.length,items}))
 console.log(ok,'fontes com dados',items.length,'publicações')

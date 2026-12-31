@@ -2,6 +2,7 @@ import games from './catalog.js'
 export const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
 export const franchises=['Pokémon','Mario','Zelda','Donkey Kong','Dragon Ball','Minecraft','Monster Hunter','Kirby','GTA','Story of Seasons','Harvest Moon','Digimon']
 const aliases={'pokemon pokopia':['pokopia'],'monster hunter stories 3 twisted reflection':['monster hunter stories 3','mhs3'],'monster hunter stories 2 wings of ruin':['monster hunter stories 2'],'hollow knight silksong':['silksong'],'pokemon legends z a':['pokemon legends za'],'dragon ball z kakarot a new power awakens set':['dragon ball z kakarot'],'hades ii':['hades 2'],'minecraft dungeons ii':['minecraft dungeons 2'],'dragon ball xenoverse 2':['xenoverse 2']}
+aliases['super mario party jamboree nintendo switch 2 edition jamboree tv']=['super mario party jamboree']
 const patterns=games.map(g=>{
  let n=norm(g.name), short=n.replace(/ (nintendo switch( 2)? edition|the definitive edition|version|royal edition|platinum edition|tarnished edition)$/,'')
  return [g.id,[n,short,...(aliases[n]||[]),...(n.startsWith('the legend of zelda ')?[short.slice(20)]:[])]]
@@ -29,7 +30,11 @@ export function classify(x){
  if(official)tags.push('Oficiais')
  const families=franchises.filter(f=>(' '+s+' ').includes(' '+norm(f)+' ')||(f==='GTA'&&s.includes('grand theft auto')))
  const ids=match(t), version=(x.title||'').match(/\b(?:version|ver\.?|v|versão|patch|update|atualização)\s*[:#]?\s*(\d+(?:\.\d+){1,4})\b/i)?.[1]
- const date=(x.title+' '+(x.summary||'')).match(/\b20\d\d-\d\d-\d\d\b/)?.[0]
+ const phrase=x.title+' '+(x.summary||'')
+ const named=phrase.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2},? 20\d\d\b/i)?.[0]
+ const br=norm(phrase).match(/\b(\d{1,2}) de (janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro) de (20\d\d)\b/)
+ const formatted=br?[br[3],String(1+'janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro'.split(' ').indexOf(br[2])).padStart(2,'0'),br[1].padStart(2,'0')].join('-'):named?day(named+' 12:00 GMT'):''
+ const date=formatted||(x.title+' '+(x.summary||'')).match(/\b20\d\d-\d\d-\d\d\b/)?.[0]
  return {...x,ids:ids.length?ids:match(s),families,tags,official,rumor,version,eventDate:date&&day(date+'T12:00:00Z')===date?date:'',date:day(x.pubDate)}
 }
 export function compare(a,b){
@@ -46,8 +51,8 @@ export function merge(items){
  for(let k of [...u.searchParams.keys()])if(/^(utm_|fbclid|gclid)/.test(k))u.searchParams.delete(k)
  u.hash=''
  let title=norm(x.title)
- if(urls.has(u.href)||titles.has(title))continue
- titles.add(title);urls.add(u.href);result.push(x)
+ const identity=u.href+(x.revision?'#'+x.revision:'');if(urls.has(identity)||titles.has(title))continue
+ titles.add(title);urls.add(identity);result.push(x)
  }catch{}
  }return result
 }

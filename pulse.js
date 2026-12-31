@@ -1,3 +1,5 @@
+import {patches} from './referencias.js'
+import may from './maio.js'
 import games from './catalog.js'
 import {norm,classify,compare,merge,franchises,day} from './monitor.js'
 const root=document.querySelector('#app'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -20,11 +22,11 @@ function articles(xs){
  if(!xs.length)return empty('Nenhuma publicação encontrada neste filtro.')
  return xs.slice(0,limit).map(x=>`<article><div>${stamp([dt(x.date),x.sourceInfo?.name,...x.tags].filter(Boolean).join('  ·  '))}<h3>${link(x.link,x.translatedTitle||x.title)}</h3><p>${esc(x.summaryPtBr||x.summary||'')}</p>${x.translatedTitle?'<details><summary>Original</summary>'+esc(x.title)+'</details>':''}${x.ids.map(id=>'<button class="chip" data-game="'+esc(id)+'">'+esc(byId(id).name)+'</button>').join('')}</div></article>`).join('')+(xs.length>limit?'<button id="more">Mostrar mais</button>':'')
 }
-const guides={'pokemon-pokopia':'https://pokopia-guide-one.vercel.app'}
+const guides={'monster-hunter-stories-3-twisted-reflection':'https://monster-hunter-guide-cyan.vercel.app','pokemon-pokopia':'https://pokopia-guide-one.vercel.app'}
 function detail(g){
- const s=prefs(g),all=related(g),plat=s.platform||g.records[0],fields=all.filter(x=>x.official&&x.version&&x.ids.length===1&&x.tags.includes('Atualizações')&&(/\bswitch 2\b/.test(norm(x.title))?plat==='Switch 2':/\bswitch\b/.test(norm(x.title))&&plat==='Switch'))
+ const s=prefs(g),all=related(g),plat=s.platform||all.find(x=>x.revision)?.platform||g.records[0],fields=all.filter(x=>x.official&&x.version&&(x.revision||x.ids.length===1)&&x.tags.includes('Atualizações')&&(/\bswitch 2\b/.test(norm(x.title))?plat==='Switch 2':/\bswitch\b/.test(norm(x.title))&&plat==='Switch'))
  const ref=fields[0],v=s[plat]||''
- return `<button id="back">← Voltar</button><section class="detail">${cover(g)}<div>${stamp(g.records.length+' registro(s) no perfil')}<h1>${esc(g.name)}</h1><button id="star">${s.star?'★ Favorito':'☆ Favoritar'}</button> ${link(g.url,'Ficha no YGP')} ${guides[g.id]?link(guides[g.id],'Abrir guia'):''}<div class="tools"><label>Acompanhar<select id="mode">${option(modes,s.mode)}</select></label><label>Plataforma<select id="plat">${option([...new Set([...g.records,'Switch','Switch 2'])],plat)}</select></label><label>Minha versão<input id="version" maxlength="28" placeholder="Ex. 1.2.1" value="${esc(v)}"></label><button id="save">Salvar</button></div>
+ return `<button id="back">← Voltar</button><section class="detail">${cover(g)}<div>${stamp(g.records.length+' registro(s) no perfil · '+[...new Set(g.records)].join(' / '))}<h1>${esc(g.name)}</h1><button id="star">${s.star?'★ Favorito':'☆ Favoritar'}</button> ${link(g.url,'Ficha no YGP')} ${guides[g.id]?link(guides[g.id],'Abrir guia'):''}<div class="tools"><label>Acompanhar<select id="mode">${option(modes,s.mode)}</select></label><label>Plataforma<select id="plat">${option([...new Set([...g.records,'Switch','Switch 2'])],plat)}</select></label><label>Minha versão<input id="version" maxlength="28" placeholder="Ex. 1.2.1" value="${esc(v)}"></label><button id="save">Salvar</button></div>
  <p>Última referência oficial para ${esc(plat)} · ${ref?link(ref.link,ref.version+' · '+dt(ref.date)):'Sem versão confirmada nos feeds'}</p><strong>${esc(compare(v,ref?.version))}</strong></div></section>
  <h2>Histórico do jogo</h2>${articles(all.filter(x=>monitored(g,x)))}`
 }
@@ -38,14 +40,14 @@ function draw(){
  const picks=games.filter(g=>prefs(g).star||news.some(x=>x.ids.includes(g.id)))
  for(let g of games)if(picks.length<6&&!picks.includes(g))picks.push(g)
  pane=`<section class="hero">${stamp('RESUMO  /  ÚLTIMAS 24 HORAS')}<h1>${news.length?news.length+' novidades na sua coleção':'Seu radar de jogos'}</h1><p>${recent.length} notícias · ${recent.filter(x=>x.tags.includes('Atualizações')).length} atualizações · ${recent.filter(x=>x.tags.includes('DLCs')).length} DLCs</p><button data-tab="Meus jogos">Ver os ${games.length} jogos →</button></section><h2>Em acompanhamento</h2>${grid(picks.slice(0,6))}<h2>${news.length?'Na sua biblioteca':'Últimas publicações disponíveis'}</h2>${articles((news.length?news:items).slice(0,8))}`
- }else if(tab==='Meus jogos')pane=`<div class="tools"><button id="favorites" class="${pinned?'active':''}">★ Favoritos</button><select id="platform">${option(['Todas as origens','Switch','Switch 2','Epic'],platform)}</select>${stamp(gs.length+' jogos · 183 registros do perfil')}</div>`+(gs.length?grid(gs):empty('Nenhum jogo encontrado.'))
+ }else if(tab==='Meus jogos')pane=`<div class="tools"><button id="favorites" class="${pinned?'active':''}">★ Favoritos</button><select id="platform">${option(['Todas as origens','Switch','Switch 2','Epic'],platform)}</select>${stamp(gs.length+(gs.length===1?' jogo':' jogos')+' · 183 registros do perfil')}</div>`+(gs.length?grid(gs):empty('Nenhum jogo encontrado.'))
  else{
  if(!['Notícias','Histórico'].includes(tab))feed=feed.filter(x=>x.tags.includes(tab))
  if(tab==='Histórico'){
  let days=[...new Set(items.map(x=>x.date).filter(Boolean))].sort().reverse()
- let d=date||days[0]||today,prev=day(new Date(Date.parse(d+'T12:00:00Z')-86400000).toISOString())
+ pane='';let d=date||days[0]||today,prev=day(new Date(Date.parse(d+'T12:00:00Z')-86400000).toISOString())
  let prior=feed.filter(x=>x.date===prev);feed=feed.filter(x=>x.date===d)
- pane=`<div class="tools"><input type="date" id="date" value="${d}"><a href="/arquivo.html">Relatório original de 16/09/2026 ↗</a></div><p>${feed.length} publicações · ${days.includes(prev)?prior.length+' no dia anterior':'Sem dados do dia anterior'}</p>`
+ pane=`<div class="tools"><input type="date" id="date" value="${d}"><a href="/arquivo.html">Relatório original de 16/09/2026 ↗</a><button id="may">Acervo de maio</button></div><p>${feed.length} publicações · ${days.includes(prev)?prior.length+' no dia anterior':'Sem dados do dia anterior'}</p>`
  }
  if(tab==='Calendário'){
  let dated=feed.filter(x=>x.eventDate>=today).sort((a,b)=>a.eventDate.localeCompare(b.eventDate))
@@ -61,10 +63,11 @@ function change(p){settings[sel]={...settings[sel],...p};saveStore('settings',se
 root.onclick=e=>{
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.tab){tab=b.dataset.tab;sel=q=filter=date=platform='';limit=24;pinned=false}
- if(b.dataset.game){sel=b.dataset.game;history.pushState({sel},'','#'+sel)}
- if(b.id==='back'){history.back();return}
+ if(b.dataset.game){if(sel===b.dataset.game)return;sel=b.dataset.game;history.pushState({sel},'','#'+sel)}
+ if(b.id==='back'){if(history.state?.sel){history.back();return}sel='';tab='Meus jogos'}
  if(b.id==='star')return change({star:!settings[sel]?.star})
  if(b.id==='save'){const v=document.querySelector('#version').value.trim();if(v&&!/^\d+(\.\d+){1,4}$/.test(v)){alert('Use números separados por ponto, como 1.2.1');return}change({[document.querySelector('#plat').value]:v});return}
+ if(b.id==='may'){date='2026-05-08';filter=q=''}
  if(b.id==='favorites')pinned=!pinned
  if(b.id==='more')limit+=24
  if(b.id==='refresh')return refresh(true)
@@ -83,11 +86,12 @@ root.onchange=({target:t})=>{
 root.oninput=({target:t})=>{if(t.id==='q'){q=t.value;draw();document.querySelector('#q').focus()}}
 async function refresh(force=false){
  const load=async path=>{let r=await fetch(path,{cache:force?'reload':'default',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
- let data=(await Promise.allSettled([load('/api/news'),load('/boletim.json')])).map(r=>r.value).filter(d=>Array.isArray(d?.items)&&d.items.length)
+ let data=(await Promise.allSettled([load('/api/news')])).map(r=>r.value).filter(d=>Array.isArray(d?.items)&&d.items.length)
+ if(!data.length){try{const d=await load('/boletim.json');if(d.items?.length)data=[d]}catch{}}
  if(data.length){
- let raw=merge([...data.flatMap(d=>d.items),...items]).slice(0,2500)
+ let raw=merge([...data.flatMap(d=>d.items),...patches(),...may,...items]).slice(0,3200)
  updated=data.map(x=>x.updatedAt).filter(Boolean).sort().pop()
- items=raw.map(classify);saveStore('feed',{raw,updated});status=items.length+' publicações disponíveis'
+ items=raw.map(classify);saveStore('feed',{raw,updated});status=items.length+' publicações no histórico'
  }else status=items.length?'Sem conexão com as fontes · cópia local':'Coleta indisponível · biblioteca disponível'
  draw()
 }
