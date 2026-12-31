@@ -1,16 +1,18 @@
+import {panel,references,summary} from './cobertura.js'
+let kind=''
 import {patches} from './referencias.js'
 import may from './maio.js'
 import games from './catalog.js'
 import {norm,classify,compare,merge,franchises,day,inScope} from './monitor.js'
 const root=document.querySelector('#app'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const tabs=['Início','Meus jogos','Notícias','Atualizações','DLCs','Calendário','Desempenho','Histórico']
+const tabs=['Início','Meus jogos','Versões','Notícias','Atualizações','DLCs','Calendário','Desempenho','Histórico']
 let tab='Início',q='',filter='',sel='',pinned=false,items=[],updated='',status='Buscando publicações…',limit=24,db,settings={},date='',platform=''
 const modes=['Todas','Atualizações','DLCs','Calendário','Oficiais','Sem rumores','Pausado']
 const dt=x=>x?x.split('-').reverse().join('/'):'Sem data'
 const key=g=>g.id, prefs=g=>settings[key(g)]||{},byId=id=>games.find(g=>g.id===id)
 const monitored=(g,x)=>{let m=prefs(g).mode||'Todas';return m==='Todas'||x.tags.includes(m)||m==='Sem rumores'&&!x.rumor}
 const related=(g)=>items.filter(x=>x.ids.includes(g.id))
-const relevant=x=>x.ids.some(id=>monitored(byId(id),x))
+const relevant=x=>x.ids.some(id=>byId(id)&&monitored(byId(id),x))
 const option=(ar,v)=>ar.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
 const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+' ↗</a>'
 const stamp=x=>'<small>'+esc(x)+'</small>'
@@ -20,7 +22,7 @@ const grid=gs=>'<div class="grid">'+gs.map(card).join('')+'</div>'
 const empty=t=>'<p class="empty">'+esc(t)+'</p>'
 function articles(xs){
  if(!xs.length)return empty('Nenhuma publicação encontrada neste filtro.')
- return xs.slice(0,limit).map(x=>`<article><div>${stamp([dt(x.date),x.sourceInfo?.name,...x.tags].filter(Boolean).join('  ·  '))}<h3>${link(x.link,x.translatedTitle||x.title)}</h3><p>${esc(x.summaryPtBr||x.summary||'')}</p>${x.translatedTitle?'<details><summary>Original</summary>'+esc(x.title)+'</details>':''}${x.ids.map(id=>'<button class="chip" data-game="'+esc(id)+'">'+esc(byId(id).name)+'</button>').join('')}</div></article>`).join('')+(xs.length>limit?'<button id="more">Mostrar mais</button>':'')
+ return xs.slice(0,limit).map(x=>`<article><div>${stamp([dt(x.date),x.sourceInfo?.name,...x.tags].filter(Boolean).join('  ·  '))}<h3>${link(x.link,x.translatedTitle||x.title)}</h3><p>${esc(x.summaryPtBr||x.summary||'')}</p>${x.translatedTitle?'<details><summary>Tradução automática · ver original</summary>'+esc(x.title)+'<p>'+esc(x.summary)+'</p>'+'</details>':''}${x.ids.map(id=>'<button class="chip" data-game="'+esc(id)+'">'+esc(byId(id).name)+'</button>').join('')}</div></article>`).join('')+(xs.length>limit?'<button id="more">Mostrar mais</button>':'')
 }
 const guides={'monster-hunter-stories-3-twisted-reflection':'https://monster-hunter-guide-cyan.vercel.app','pokemon-pokopia':'https://pokopia-guide-one.vercel.app'}
 function detail(g){
@@ -28,7 +30,7 @@ function detail(g){
  const ref=fields[0],v=s[plat]||''
  return `<button id="back">← Voltar</button><section class="detail">${cover(g)}<div>${stamp(g.records.length+' registro(s) no perfil · '+[...new Set(g.records)].join(' / '))}<h1>${esc(g.name)}</h1><button id="star">${s.star?'★ Favorito':'☆ Favoritar'}</button> ${link(g.url,'Ficha no YGP')} ${guides[g.id]?link(guides[g.id],'Abrir guia'):''}<div class="tools"><label>Acompanhar<select id="mode">${option(modes,s.mode)}</select></label><label>Plataforma<select id="plat">${option([...new Set([...g.records,'Switch','Switch 2'])],plat)}</select></label><label>Minha versão<input id="version" maxlength="28" placeholder="Ex. 1.2.1" value="${esc(v)}"></label><button id="save">Salvar</button></div>
  <p>Última referência oficial para ${esc(plat)} · ${ref?link(ref.link,ref.version+' · '+dt(ref.date)):'Sem versão confirmada nos feeds'}</p><strong>${esc(compare(v,ref?.version))}</strong></div></section>
- <h2>Histórico do jogo</h2>${articles(all.filter(x=>monitored(g,x)))}`
+ ${references(g,items,esc,link)}<h2>Histórico do jogo</h2>${articles(all.filter(x=>monitored(g,x)))}`
 }
 function draw(){
  const today=day(new Date().toISOString()),recent=items.filter(x=>inScope(x)&&Date.now()-Date.parse(x.pubDate)<86400000&&Date.parse(x.pubDate)<=Date.now()),news=recent.filter(relevant)
@@ -36,11 +38,12 @@ function draw(){
  let feed=items.filter(x=>(tab==='Histórico'||filter==='Todas as fontes'||inScope(x))&&(!q||norm([x.title,x.translatedTitle,x.summary,x.summaryPtBr,x.sourceInfo?.name].join(' ')).includes(norm(q)))&&(!filter||filter==='Todas as fontes'||x.tags.includes(filter)||x.families.includes(filter)||filter==='Meus jogos'&&relevant(x)||filter==='Favoritos'&&x.ids.some(id=>prefs(byId(id)).star&&monitored(byId(id),x))))
  let pane=''
  if(sel)pane=detail(byId(sel))
+ else if(tab==='Versões')pane=panel(games,items,q,kind,esc,link)
  else if(tab==='Início'){
  const picks=games.filter(g=>prefs(g).star||news.some(x=>x.ids.includes(g.id)))
  for(let g of games)if(picks.length<6&&!picks.includes(g))picks.push(g)
  pane=`<section class="hero">${stamp('RESUMO  /  ÚLTIMAS 24 HORAS')}<h1>${news.length?news.length+' novidades na sua coleção':'Seu radar de jogos'}</h1><p>${recent.length} notícias · ${recent.filter(x=>x.tags.includes('Atualizações')).length} atualizações · ${recent.filter(x=>x.tags.includes('DLCs')).length} DLCs</p><button data-tab="Meus jogos">Ver os ${games.length} jogos →</button></section><h2>Em acompanhamento</h2>${grid(picks.slice(0,6))}<h2>${news.length?'Na sua biblioteca':'Últimas publicações disponíveis'}</h2>${articles((news.length?news:items.filter(inScope)).slice(0,8))}`
- }else if(tab==='Meus jogos')pane=`<div class="tools"><button id="favorites" class="${pinned?'active':''}">★ Favoritos</button><select id="platform">${option(['Todas as origens','Switch','Switch 2','Epic'],platform)}</select>${stamp(gs.length+(gs.length===1?' jogo':' jogos')+' · 183 registros do perfil')}</div>`+(gs.length?grid(gs):empty('Nenhum jogo encontrado.'))
+ }else if(tab==='Meus jogos')pane=`<div class="tools"><button id="favorites" class="${pinned?'active':''}">★ Favoritos</button><select id="platform">${option(['Todas as origens','Switch','Switch 2','Epic'],platform)}</select>${stamp(gs.length+(gs.length===1?' jogo':' jogos')+' · '+games.reduce((n,g)=>n+g.records.length,0)+' registros do perfil')}</div>`+(gs.length?grid(gs):empty('Nenhum jogo encontrado.'))
  else{
  if(!['Notícias','Histórico'].includes(tab))feed=feed.filter(x=>x.tags.includes(tab))
  if(tab==='Histórico'){
@@ -62,14 +65,15 @@ function draw(){
  }
  pane+=articles(feed)
  }
- root.innerHTML=`<header><div><b><i>◉</i> Nintendo Pulse</b><a href="/?classico">Painel clássico ↗</a></div><nav>${tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===tab?'active':'')+'">'+t+'</button>').join('')}</nav></header><main><aside>${esc(status)} ${updated?' · '+esc(new Date(updated).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})):''}<button id="refresh">↻ Atualizar</button></aside>
- ${sel||tab==='Início'?'':'<h1>'+tab+'</h1><div class="tools"><input type="search" placeholder="Pesquisar…" id="q" value="'+esc(q)+'">'+(tab==='Meus jogos'?'':'<select id="filter">'+option(['Nintendo e coleção','Todas as fontes','Meus jogos','Favoritos','Oficiais','Rumores','Desmentidos','Problemas','Trailers',...franchises],filter)+'</select>')+'</div>'}${pane}<footer>${link('https://yourgamerprofile.com/Dalmoras?view=games&tab=all','Perfil Dalmoras')} · Lista importada em 31/12/2026 · Preferências neste navegador</footer></main>`
+ root.innerHTML=`<header><div><b><i>◉</i> Nintendo Pulse 2.1</b><a href="/?classico">Painel clássico ↗</a></div><nav>${tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===tab?'active':'')+'">'+t+'</button>').join('')}</nav></header><main><aside>${esc(status)} ${updated?' · '+esc(new Date(updated).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})):''}<button id="refresh">↻ Atualizar</button></aside>
+ ${sel||tab==='Início'?'':'<h1>'+tab+'</h1><div class="tools"><input type="search" placeholder="Pesquisar…" id="q" value="'+esc(q)+'">'+(['Meus jogos','Versões'].includes(tab)?'':'<select id="filter">'+option(['Nintendo e coleção','Todas as fontes','Meus jogos','Favoritos','Oficiais','Rumores','Desmentidos','Problemas','Trailers',...franchises],filter)+'</select>')+'</div>'}${pane}<footer>${link('https://yourgamerprofile.com/Dalmoras?view=games&tab=all','Perfil Dalmoras')} · Sincronização diária · Preferências neste navegador</footer></main>`
 }
 function saveStore(k,v){if(!db)return;try{db.transaction('pulse','readwrite').objectStore('pulse').put(v,k)}catch{status='Falha ao salvar localmente'}}
 function change(p){settings[sel]={...settings[sel],...p};saveStore('settings',settings);try{localStorage.setItem('pulse.v2',JSON.stringify(settings))}catch{}draw()}
 root.onclick=e=>{
  const b=e.target.closest('button');if(!b)return
- if(b.dataset.tab){tab=b.dataset.tab;sel=q=filter=date=platform='';limit=24;pinned=false}
+ if(b.dataset.kind)kind=b.dataset.kind
+ if(b.dataset.tab){kind='';tab=b.dataset.tab;sel=q=filter=date=platform='';limit=24;pinned=false}
  if(b.dataset.game){if(sel===b.dataset.game)return;sel=b.dataset.game;history.pushState({sel},'','#'+sel)}
  if(b.id==='back'){if(history.state?.sel){history.back();return}sel='';tab='Meus jogos'}
  if(b.id==='star')return change({star:!settings[sel]?.star})

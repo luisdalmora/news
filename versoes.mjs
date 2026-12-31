@@ -4,7 +4,7 @@ import games from './catalog.js'
 import {editions} from './edicoes.js'
 import {norm} from './monitor.js'
 const index='https://www.perfectly-nintendo.com/nintendo-updates/'
-const key=n=>norm(n).replaceAll(' ','')
+const key=n=>norm(n).replaceAll(' ','').replace(/^(?:the)?finalfantasy7/,'finalfantasyvii')
 export async function versions(previous){
  const result={},db=new Map()
  let live=0,platform=''
@@ -35,16 +35,22 @@ export async function versions(previous){
  const [id,,code]=line.trim().split('|')
  if(/^0[0-9A-F]{12}800$/i.test(id)&&/^\d+$/.test(code)&&+code>0)ids.set(id.toUpperCase().slice(0,-3)+'000',Number(code))
  }
- const titles=await (await download('US.en.json')).json()
+ const linked=new Set()
+ for(const [region,file] of [['EUA','US.en.json'],['Brasil','BR.pt.json'],['Reino Unido','GB.en.json']]){
+ const titles=await (await download(file)).json()
+ const hits=new Map()
  for(const x of Object.values(titles)){
  if(!x?.name||!x.id||!x.id.endsWith('000'))continue
  const id=x.id.toUpperCase(),code=ids.get(id)
- if(!code)continue
  const k=key(x.name)
+ if(!linked.has(k)&&/finalfantasyviiremake|rebelcollection|talesfromtheborderlands|trucksimulator25euro/.test(k))console.log('Edição',region,x.name.slice(0,90),code||'sem patch no índice')
+ if(!code||linked.has(k))continue
  if(!builds.has(k))builds.set(k,new Map())
- builds.get(k).set(id,{id,code})
+ builds.get(k).set(id,{id,code,region});hits.set(k,true)
  }
- console.log('Catálogo US',builds.size,'títulos com código de atualização')
+ for(const k of hits.keys())linked.add(k)
+ }
+ console.log('Catálogos regionais',builds.size,'títulos com código de atualização')
  }catch(e){console.log('TitleDB indisponível',e.message)}
  for(const g of games){
  let candidates=editions.find(a=>a[0]===g.name)?.[1]||[]
@@ -60,8 +66,9 @@ export async function versions(previous){
  entries.push({platform:p,value:refresh||prior.entries?.find(e=>e.platform===p)?.value||v,alias:alt})
  }
  }
- const found=builds.get(key(g.name))
- result[g.id]={entries,build:found?.size===1?[...found.values()][0]:prior.build}
+ const aliases={'Assassin’s Creed: The Rebel Collection':'Assassins Creed The Rebel Collection','MudRunner: American Wilds Edition':'Spintires Mudrunner American Wilds Edition','Borderlands 2: Game of the Year Edition':'Borderlands 2','Divinity: Original Sin II - Definitive Edition':'Divinity Original Sin 2 Definitive Edition'}
+ const found=builds.get(key(g.name))||builds.get(key(aliases[g.name]||''))
+ result[g.id]={entries:db.size<100&&prior.entries?prior.entries:entries,build:found?.size===1?[...found.values()][0]:prior.build}
  }
  console.log('Versões ou nomes de atualização',Object.values(result).filter(x=>x.entries.length).length,'leituras online',live,'builds',Object.values(result).filter(x=>x.build).length,'de',games.length)
  return result

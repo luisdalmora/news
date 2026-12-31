@@ -19,3 +19,11 @@ Para tradução de notícias novas configure GEMINI_API_KEY como segredo do GitH
 ## Verificação
 
 Use Node 22, npm install, node teste.mjs e npm run build. Para testar a coleta com rede use node collect.mjs. O Vite oferece a interface com npm run dev. A API requer o ambiente de funções da Vercel. Após a primeira visita o serviço de cache mantém o aplicativo e capas já consultadas, sujeito ao espaço disponível. As fontes externas e a atualização do feed dependem da rede.
+
+## Atualização 2.1
+
+O perfil público é conferido pela tarefa **Sincronizar jogos do Dalmoras** antes do boletim. A página não aceitou requisições do GitHub Actions, por isso a coleta da lista ocorre separadamente. O script perfil.mjs é opcional para uso local com Playwright e Chromium. O catálogo mantém os links originais e todas as origens repetidas. O total de fichas acompanha a lista verificada.
+
+A aba Versões separa as notas oficiais, o índice Perfectly Nintendo, os códigos internos de atualização do TitleDB e os registros históricos. A pesquisa abrange todo o catálogo. Uma coincidência de nome não garante a edição e a região do usuário. O código interno não identifica a versão comercial e não entra na comparação. Referências de imprensa e do arquivo podem ficar desatualizadas. A tela exibe também a origem efetiva das 18 fontes e o resultado da coleta.
+
+O tradutor local usa o modelo Argos de inglês para português com ajustes de vocabulário brasileiro e mantém o original. O boletim traduz títulos e resumos em inglês. Não é preciso fornecer uma chave Gemini. O segredo DISCORD_WEBHOOK_URL fica no GitHub Actions. A integração envia um teste no primeiro uso e depois até um resumo por dia apenas com artigos da coleção, sem rumores ou repetições do resumo anterior. Não envia se não houver novidades. envios.json registra o último dia e os links usados para impedir duplicidade. Não publicar credenciais ou URLs de webhook.

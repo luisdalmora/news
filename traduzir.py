@@ -16,8 +16,9 @@ def br(s):
   s=re.sub(r'\b'+a+r'\b',b,s)
  return s
 data=json.loads(p('boletim.json').read_text())
+archive=json.loads(p('maio.js').read_text().removeprefix('export default '))
 pending=[]
-for i in data['items']:
+for i in data['items']+archive:
  if i.get('revision') or i.get('aiStatus')=='success' or i.get('translatedTitle') or i['sourceInfo'].get('country')=='Brasil' or i['sourceInfo'].get('language') in ['pt','ja']:continue
  for src,dst in [('title','translatedTitle'),('summary','summaryPtBr')]:
   if i.get(src):pending.append((i,dst,i[src][:550]))
@@ -31,4 +32,6 @@ for pos in range(0,len(pending),24):
    i['translator']='Argos en-pt'
    i['aiStatus']='success'
 print('Traduções locais',sum(1 for i in data['items'] if i.get('translator')))
+p('maio.js').write_text('export default '+json.dumps(archive,ensure_ascii=False,separators=(',',':'))+'\n')
+print('Arquivo traduzido',sum(bool(i.get('translatedTitle')) for i in archive))
 p('boletim.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))

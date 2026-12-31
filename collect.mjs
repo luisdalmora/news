@@ -62,7 +62,7 @@ console.log(parsed,'páginas de versões lidas de',refs.length)
 items=merge([...patches(),...(previous.items||[]).filter(i=>i.revision),...items])
 let state=fs.existsSync('estado.json')?JSON.parse(fs.readFileSync('estado.json')):{}
 const editions=await versions(state.editions)
-const sync=fs.existsSync('perfil-ok.tmp')?fs.readFileSync('perfil-ok.tmp','utf8'):null
-fs.writeFileSync('estado.json',JSON.stringify({updated:new Date().toISOString(),sync:sync||state.sync,current:!!sync,health,editions,parsed}))
+
+fs.writeFileSync('estado.json',JSON.stringify({updated:new Date().toISOString(),health,editions,parsed}))
 fs.writeFileSync('boletim.json',JSON.stringify({updatedAt:new Date().toISOString(),ok,channels:channels.length,items}))
 console.log(ok,'fontes com dados',items.length,'publicações')
