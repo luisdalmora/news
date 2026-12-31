@@ -4,7 +4,7 @@ import {patches} from './referencias.js'
 import may from './maio.js'
 import games from './catalog.js'
 import {norm,classify,compare,merge,franchises,day,inScope} from './monitor.js'
-const root=document.querySelector('#app'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const root=document.querySelector('#app'),esc=x=>String(x??'').replaceAll('▁',' ').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const tabs=['Início','Meus jogos','Versões','Notícias','Atualizações','DLCs','Calendário','Desempenho','Histórico']
 let tab='Início',q='',filter='',sel='',pinned=false,items=[],updated='',status='Buscando publicações…',limit=24,db,settings={},date='',platform=''
 const modes=['Todas','Atualizações','DLCs','Calendário','Oficiais','Sem rumores','Pausado']
