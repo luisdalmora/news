@@ -1,3 +1,5 @@
+import {read,health} from './canais.mjs'
+import {versions} from './versoes.mjs'
 import {refs,patches} from './referencias.js'
 import {load} from 'cheerio'
 import {sources} from './server/config/sources.js'
@@ -9,17 +11,15 @@ import Parser from 'rss-parser'
 import fs from 'node:fs'
 const parser=new Parser({customFields:{item:['media:thumbnail','media:content']}})
 const previous=fs.existsSync('boletim.json')?JSON.parse(fs.readFileSync('boletim.json')):{items:[]}
-const channels=[...sources.filter(x=>x.enabled),{name:'Nintendo Official YT',type:'official',category:'Nintendo',rssUrl:'https://www.youtube.com/feeds/videos.xml?channel_id=UCGIY_O-8vW4rfX98KlMkvTg'}]
+const channels=[...sources.filter(x=>x.enabled),{name:'Nintendo Official YT',type:'official',category:'Nintendo',rssUrl:'https://www.youtube.com/feeds/videos.xml?channel_id=UCGIY_O-8vW4rfX98KlMkvRg'}]
 let ok=0
 const data=await Promise.all(channels.map(async src=>{
  try{
- const res=await fetch(src.rssUrl,{signal:AbortSignal.timeout(11000)})
- if(!res.ok)throw Error(String(res.status))
- const feed=await parser.parseString(await res.text())
+ const feed=await read(src,parser)
  const raw=feed.items.filter(i=>i.title&&i.link&&Date.parse(i.isoDate||i.pubDate)<=Date.now()+3600000).slice(0,50).map(i=>({...i,title:stripHtml(i.title),summary:i.contentSnippet||i.summary,source:src.name,category:src.category,pubDate:i.isoDate||i.pubDate}))
  const items=filterAndRankNews(raw).map(i=>{
  const base=categoryService.classify(i.title,i.summary,src)
- const x={...base,id:createStableId(i.link),title:i.title,summary:i.summary,pubDate:i.pubDate,sourceInfo:{name:src.name,type:src.type,country:src.country},link:i.link,imageUrl:i.thumbnail||null,imageType:i.thumbnail?'real':'fallback',isRumor:base.isRumor||i.type==='Rumor'}
+ const x={...base,id:createStableId(i.link),title:i.title,summary:i.summary,pubDate:i.pubDate,sourceInfo:{name:src.name,type:src.type,country:src.country,language:src.language},link:i.link,imageUrl:i.thumbnail||null,imageType:i.thumbnail?'real':'fallback',isRumor:base.isRumor||i.type==='Rumor'}
  const c=classify(x)
  if(i.impact==='Alta'||c.ids.length)x.impactLevel='Alto'
  if(c.families.length)x.franchise=c.families[0]
@@ -60,5 +60,9 @@ for(const [name,platform,url,list] of refs){
 }
 console.log(parsed,'páginas de versões lidas de',refs.length)
 items=merge([...patches(),...(previous.items||[]).filter(i=>i.revision),...items])
+let state=fs.existsSync('estado.json')?JSON.parse(fs.readFileSync('estado.json')):{}
+const editions=await versions(state.editions)
+const sync=fs.existsSync('perfil-ok.tmp')?fs.readFileSync('perfil-ok.tmp','utf8'):null
+fs.writeFileSync('estado.json',JSON.stringify({updated:new Date().toISOString(),sync:sync||state.sync,current:!!sync,health,editions,parsed}))
 fs.writeFileSync('boletim.json',JSON.stringify({updatedAt:new Date().toISOString(),ok,channels:channels.length,items}))
 console.log(ok,'fontes com dados',items.length,'publicações')

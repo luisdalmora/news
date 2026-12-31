@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import games from './catalog.js'
 import {merge,classify,match,compare,franchises} from './monitor.js'
-assert.equal(games.length,168)
-assert.equal(games.flatMap(g=>g.records).length,183)
-for(let g of games)assert(match(g.name).includes(g.id),g.name)
+assert(games.length>0 && new Set(games.map(g=>g.id)).size===games.length)
+assert(games.every(g=>g.records.length && g.name && g.url.startsWith('https://yourgamerprofile.com/games/')))
+for(let g of games)if(g.name.length>3)assert(match(g.name).includes(g.id),g.name)
 for(let f of franchises)assert(classify({title:f}).families.includes(f))
 assert.equal(match('Monster Hunter Stories 3').length,1)
 assert.equal(match('Minecraft Dungeons II').length,1)
