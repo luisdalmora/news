@@ -1,4 +1,4 @@
-import {panel,references,summary} from './cobertura.js'
+import {panel,references,release} from './cobertura.js'
 let kind=''
 import {patches} from './referencias.js'
 import may from './maio.js'
@@ -97,7 +97,7 @@ root.onchange=({target:t})=>{
 root.oninput=({target:t})=>{if(t.id==='q'){q=t.value;const pos=t.selectionStart;draw();const input=document.querySelector('#q');input.focus();input.setSelectionRange(pos,pos)}}
 async function refresh(force=false){
  const load=async path=>{let r=await fetch(path,{cache:force?'reload':'default',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
- let data=(await Promise.allSettled([load('/api/news')])).map(r=>r.value).filter(d=>Array.isArray(d?.items)&&d.items.length)
+ let data=(await Promise.allSettled([load('/api/news?edicao='+encodeURIComponent(release))])).map(r=>r.value).filter(d=>Array.isArray(d?.items)&&d.items.length)
  if(!data.length){try{const d=await load('/boletim.json');if(d.items?.length)data=[d]}catch{}}
  if(data.length){
  let raw=merge([...data.flatMap(d=>d.items),...patches(),...may]).slice(0,3200)

@@ -10,7 +10,13 @@ const patterns=games.map(g=>{
 export function match(s){
  let t=' '+norm(s)+' ', hits=[]
  for(let [id,keys] of patterns)for(let k of keys){
- if(k.length>2&&t.includes(' '+k+' '))hits.push({id,k})}
+ if(k.length<3)continue
+ const found=t.indexOf(' '+k+' ')
+ if(found<0)continue
+ const next=t.slice(found+k.length+2)
+ if(!/\d$/.test(k)&&/^(?:[2-9]|ii|iii|iv|vi) (?![0-9])/.test(next)&&!/^\d (?:fps|dlc|patches|updates|anos) /.test(next))continue
+ if(k==='minecraft'&&/^(?:dungeons|legends) /.test(next))continue
+ hits.push({id,k})}
  return [...new Set(hits.filter(h=>!hits.some(p=>p.k!==h.k&&(' '+p.k+' ').includes(' '+h.k+' '))).map(h=>h.id))]
 }
 export const day=d=>isNaN(Date.parse(d))?'':new Date(d).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})

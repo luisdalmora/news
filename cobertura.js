@@ -31,3 +31,5 @@ export function references(g,news,esc,link){
  const s=summary(g,news)
  return '<section class="refs"><h2>Versões e fontes</h2>'+(s.rows.map(([p,v,n,url,alias])=>'<div class="vrow"><span>'+esc(p)+' · <strong>'+esc(v)+'</strong></span><span>'+link(url,n)+'</span><small>'+esc(alias&&alias!==g.name?alias:'')+'</small></div>').join('')||'<p>Sem número de atualização verificável para esta edição.</p>')+'<p>As edições e regiões podem ter versões diferentes. Só as notas oficiais da plataforma selecionada entram na comparação automática.</p></section>'
 }
+
+export const release=state.updated

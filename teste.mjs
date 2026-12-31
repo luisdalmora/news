@@ -22,3 +22,5 @@ assert(!classify({title:'Dead Island 2 ganha classificação indicativa',summary
 assert(patches().every(x=>classify(x).version))
 assert(inScope(classify({title:'Pokémon Pokopia recebe update'})))
 assert.equal(classify({title:'Pokopia estreia em 10 de janeiro de 2027'}).eventDate,'2027-01-10')
+assert.equal(match('Kingdom Come: Deliverance 2 director').length,0)
+assert(!match('Monster Hunter Stories 4 announced').includes('monster-hunter-stories'))

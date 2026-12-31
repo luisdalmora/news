@@ -42,7 +42,9 @@ export async function read(src,parser){
  try{
  let r=await fetch(url,{signal:AbortSignal.timeout(12500)})
  if(!r.ok)throw Error('HTTP '+r.status)
- const text=await r.text()
+ const bytes=await r.arrayBuffer()
+ const decoded=new TextDecoder().decode(bytes)
+ const text=kind==='serebii'&&decoded.includes('�')?new TextDecoder('windows-1252').decode(bytes):decoded
  let items=kind?articles(text,url,kind):(await parser.parseString(text)).items
  items=items.filter(i=>i.title&&/^https?:\/\//.test(i.link)&&Date.parse(i.isoDate||i.pubDate)>Date.now()-90*86400000&&Date.parse(i.isoDate||i.pubDate)<Date.now()+3600000)
  if(!items.length)throw Error('sem itens recentes')
