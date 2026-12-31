@@ -30,7 +30,7 @@ const data=await Promise.all(channels.map(async src=>{
  }catch(e){console.warn(src.name,e.message);return []}
 }))
 if(!ok)throw Error('Nenhum feed respondeu com dados válidos. Histórico preservado.')
-let items=merge([...previous.items,...data.flat()]).filter(i=>Date.parse(i.pubDate)>Date.now()-90*86400000).slice(0,2500)
+let items=merge([...previous.items.filter(i=>!(i.sourceInfo?.name==='Serebii'&&/\/\d\d-\d\d\.shtml/.test(i.link))),...data.flat()]).filter(i=>Date.parse(i.pubDate)>Date.now()-90*86400000).slice(0,2500)
 if(!items.length)throw Error('Nenhuma publicação recente')
 const limit=Number(process.env.PULSE_AI_LIMIT||25)
 if(process.env.GEMINI_API_KEY){

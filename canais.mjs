@@ -5,9 +5,9 @@ const alternatives={
  'IGN Nintendo':[['https://br.ign.com/feed.xml',media('IGN Brasil','https://br.ign.com/')],['https://feeds.feedburner.com/ign/games',media('IGN Games','https://www.ign.com','en')],['https://www.ign.com/rss/articles/feed',media('IGN','https://www.ign.com','en')]],
  'Nintendo Official YT':[[yt('UCGIY_O-8vW4rfX98KlMkvRg')]],
  'The Enemy':[[yt('UCHCcdjkFeWndu5UixT1xswQ'),media('The Enemy • YouTube','https://www.youtube.com/channel/UCHCcdjkFeWndu5UixT1xswQ')],['https://www.nintendoblast.com.br/feeds/posts/default?alt=rss',media('Nintendo Blast','https://www.nintendoblast.com.br')]],
- 'Pokémon Blast News':[['https://www.pokemonmythology.net/feed/',media('Pokémon Mythology','https://www.pokemonmythology.net')],['https://www.pokemothim.net/feeds/posts/default?alt=rss',media('Pokémothim','https://www.pokemothim.net')]],
+ 'Pokémon Blast News':[[yt('UCuo1V_VlMUOTjy89D1FDVDw'),media('Pokémon em Português • YouTube','https://www.youtube.com/channel/UCuo1V_VlMUOTjy89D1FDVDw','pt','official')]],
  'Pokémon Official News':[['https://press.pokemon.com/pt-BR',media('Pokémon Imprensa','https://press.pokemon.com/pt-BR','pt','official'),'press'],[yt('UCFctpiB_Hnlk3ejWfHqSm6Q'),media('Pokémon • YouTube','https://www.youtube.com/@pokemon','en','official')]],
- 'Nintendo Official News':[['https://www.nintendo.com/en-gb/News/News-625416.html',null,'uk'],['https://www.nintendo.com/en-gb/News/News-625416.rss'],['https://www.nintendo.com/jp/news/whatsnew.xml',media('Nintendo Japão','https://www.nintendo.com/jp/','ja','official')]],
+ 'Nintendo Official News':[['https://www.nintendo.com/en-gb/News/News-Updates-11145.html',null,'uk'],[yt('UCEG4fd9DERXPzziMo3WgYMA'),media('Nintendo UK • YouTube','https://www.youtube.com/channel/UCEG4fd9DERXPzziMo3WgYMA','en','official')],['https://www.nintendo.co.jp/news/whatsnew.xml',media('Nintendo Japão','https://www.nintendo.com/jp/','ja','official')]],
  'Serebii':[['https://www.serebii.net/',null,'serebii']]
 }
 function articles(html,url,kind){
@@ -16,7 +16,7 @@ function articles(html,url,kind){
  const txt=$('body').text().replace(/\s+/g,' ')
  for(const m of txt.matchAll(/(\d\d)-(\d\d)-(20\d\d) \d\d:\d\d GMT.{0,70}?Serebii.{0,800}?In The ([A-Za-z ]+) Department (.{35,245})/g)){
  const [,d,mo,y,section,content]=m
- items.push({title:'Pokémon • Serebii '+d+'/'+mo+'/'+y+' — '+section,link:url+'news/'+y+'/'+d+'-'+m[2]+'.shtml',summary:content.split('. ')[0],pubDate:y+'-'+mo+'-'+d+'T12:00:00Z'})
+ items.push({title:'Pokémon • Serebii '+d+'/'+mo+'/'+y+' — '+section,link:url+'news/'+y+'/'+Number(d)+'-'+new Date(y+'-'+mo+'-'+d+'T12:00:00Z').toLocaleString('en-US',{month:'long',timeZone:'UTC'})+'-'+y+'.shtml',summary:content.split('. ')[0],pubDate:y+'-'+mo+'-'+d+'T12:00:00Z'})
  }
  }else{
  $('a[href]').each((_,el)=>{

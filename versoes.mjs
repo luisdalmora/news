@@ -30,7 +30,11 @@ export async function versions(previous){
  const url='https://raw.githubusercontent.com/blawar/titledb/master/'
  const download=async file=>{let r=await fetch(url+file,{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(file+' '+r.status);return r}
  const codes=await (await download('versions.txt')).text()
- const ids=new Map([...codes.matchAll(/(0[0-9a-f]{15})[|,;:\s]+(\d+)/gi)].map(m=>[m[1].toUpperCase().replace(/800$/,'000'),Number(m[2])]))
+ const ids=new Map()
+ for(const line of codes.split('\n')){
+ const [id,,code]=line.trim().split('|')
+ if(/^0[0-9A-F]{12}800$/i.test(id)&&/^\d+$/.test(code)&&+code>0)ids.set(id.toUpperCase().slice(0,-3)+'000',Number(code))
+ }
  const titles=await (await download('US.en.json')).json()
  for(const x of Object.values(titles)){
  if(!x?.name||!x.id||!x.id.endsWith('000'))continue
@@ -48,7 +52,7 @@ export async function versions(previous){
  let entries=[]
  for(const plat of ['Switch','Switch 2']){
  let exact=db.get(key(g.name)+'|'+plat)
- if(exact){entries.push({platform:plat,value:exact});live++;continue}
+ if(exact&&!exact.includes('(')){entries.push({platform:plat,value:exact});live++;continue}
  for(const [alt,p,v] of candidates){
  if(p!==plat||v==='Nintendo Switch 2 Edition'||v.includes('('))continue
  const refresh=db.get(key(alt)+'|'+p)

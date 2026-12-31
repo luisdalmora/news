@@ -4,7 +4,7 @@ p=pathlib.Path
 root=p.home()/'.cache/pulse'
 root.mkdir(parents=True,exist_ok=True)
 if not list(root.glob('**/model.bin')):
- with urllib.request.urlopen('https://argos-net.com/v1/translate-en_pt-1_9.argosmodel',timeout=80) as res:
+ with urllib.request.urlopen('https://huggingface.co/TiberiuCristianLeon/Argostranslate/resolve/87d203bb2f327468181aded3cfe89b2c57c5df70/translate-en_pt-1_9.argosmodel',timeout=80) as res:
   with zipfile.ZipFile(io.BytesIO(res.read())) as z:
    for f in z.namelist():
     if '..' not in f and not f.startswith('/') and f.endswith(('.bin','.model','.json','.txt')):z.extract(f,root)
@@ -18,7 +18,7 @@ def br(s):
 data=json.loads(p('boletim.json').read_text())
 pending=[]
 for i in data['items']:
- if i.get('revision') or i.get('aiStatus')=='success' or i.get('translatedTitle') or i['sourceInfo'].get('country')=='Brasil' or i['sourceInfo'].get('language')=='pt':continue
+ if i.get('revision') or i.get('aiStatus')=='success' or i.get('translatedTitle') or i['sourceInfo'].get('country')=='Brasil' or i['sourceInfo'].get('language') in ['pt','ja']:continue
  for src,dst in [('title','translatedTitle'),('summary','summaryPtBr')]:
   if i.get(src):pending.append((i,dst,i[src][:550]))
 for pos in range(0,len(pending),24):
