@@ -65,7 +65,7 @@ function draw(){
  }
  pane+=articles(feed)
  }
- root.innerHTML=`<header><div><b><i>◉</i> Nintendo Pulse 2.1</b><a href="/?classico">Painel clássico ↗</a></div><nav>${tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===tab?'active':'')+'">'+t+'</button>').join('')}</nav></header><main><aside>${esc(status)} ${updated?' · '+esc(new Date(updated).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})):''}<button id="refresh">↻ Atualizar</button></aside>
+ root.innerHTML=`<header><div><b><i>◉</i> Nintendo Pulse 2.2</b><a href="/?classico">Painel clássico ↗</a></div><nav>${tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===tab?'active':'')+'">'+t+'</button>').join('')}</nav></header><main><aside>${esc(status)} ${updated?' · '+esc(new Date(updated).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})):''}<button id="refresh">↻ Atualizar</button></aside>
  ${sel||tab==='Início'?'':'<h1>'+tab+'</h1><div class="tools"><input type="search" placeholder="Pesquisar…" id="q" value="'+esc(q)+'">'+(['Meus jogos','Versões'].includes(tab)?'':'<select id="filter">'+option(['Nintendo e coleção','Todas as fontes','Meus jogos','Favoritos','Oficiais','Rumores','Desmentidos','Problemas','Trailers',...franchises],filter)+'</select>')+'</div>'}${pane}<footer>${link('https://yourgamerprofile.com/Dalmoras?view=games&tab=all','Perfil Dalmoras')} · Sincronização diária · Preferências neste navegador</footer></main>`
 }
 function saveStore(k,v){if(!db)return;try{db.transaction('pulse','readwrite').objectStore('pulse').put(v,k)}catch{status='Falha ao salvar localmente'}}
