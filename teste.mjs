@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict'
+import games from './catalog.js'
+import {merge,classify,match,compare,franchises} from './monitor.js'
+assert.equal(games.length,168)
+assert.equal(games.flatMap(g=>g.records).length,183)
+for(let g of games)assert(match(g.name).includes(g.id),g.name)
+for(let f of franchises)assert(classify({title:f}).families.includes(f))
+assert.equal(match('Monster Hunter Stories 3').length,1)
+assert.equal(match('Minecraft Dungeons II').length,1)
+assert.equal(match('Pokopia').length,1)
+assert.equal(compare('1.9','1.10'),'Versão mais recente publicada')
+assert.equal(compare('1.9.0','1.9'),'Versões iguais')
+assert.equal(compare('','1.10'),'')
+assert(!classify({title:'Rumor DLC',sourceInfo:{type:'official'}}).official)
+assert.equal(classify({title:'Patch v1.2.3 Switch'}).version,'1.2.3')
+assert.equal(merge([{title:'Teste',link:'https://example.com'},{title:'TESTE',link:'https://example.com/2'},{title:'X',link:'javascript:void(0)'}]).length,1)
+console.log('Catálogo, franquias, filtros e versões OK')

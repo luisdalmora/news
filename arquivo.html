@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nintendo Switch 1 & 2 — Monitoramento Automático Diário</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>/* Nintendo Switch Monitor — Custom Styles & Aesthetics */
+:root {
+  --nintendo-red: #e60012;
+  --nintendo-red-glow: rgba(230, 0, 18, 0.4);
+  --switch-neon-blue: #0abcf9;
+  --switch-neon-blue-glow: rgba(10, 188, 249, 0.4);
+  --bg-dark: #0a0d12;
+  --card-dark: #13171f;
+  --card-border: #222938;
+  --card-hover-border: #384259;
+  --text-main: #f0f3f8;
+  --text-muted: #8b9bb4;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Joy-Con inspired gradient header accents */
+.joycon-gradient-border {
+  border-image: linear-gradient(90deg, #e60012 0%, #ff4b5c 40%, #0abcf9 60%, #0088cc 100%) 1;
+}
+
+.joycon-accent-line {
+  height: 3px;
+  background: linear-gradient(90deg, #e60012 0%, #ff4b5c 50%, #0abcf9 100%);
+  border-radius: 9999px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0d12;
+}
+::-webkit-scrollbar-thumb {
+  background: #252d3d;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3b475f;
+}
+
+/* Card glass effect & transition */
+.feature-card {
+  background-color: var(--card-dark);
+  border: 1px solid var(--card-border);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.feature-card:hover {
+  border-color: var(--card-hover-border);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px -3px rgba(10, 188, 249, 0.1);
+}
+
+/* Red / Blue glow badges */
+.badge-red {
+  background-color: rgba(230, 0, 18, 0.15);
+  color: #ff5b69;
+  border: 1px solid rgba(230, 0, 18, 0.35);
+}
+.badge-blue {
+  background-color: rgba(10, 188, 249, 0.15);
+  color: #5ed6ff;
+  border: 1px solid rgba(10, 188, 249, 0.35);
+}
+.badge-emerald {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.badge-amber {
+  background-color: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.badge-purple {
+  background-color: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+}
+
+/* Stat card pulsing indicator */
+.pulse-indicator {
+  position: relative;
+}
+.pulse-indicator::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  background-color: #10b981;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #10b981;
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* Active tab highlight */
+.filter-chip.active {
+  background: linear-gradient(135deg, #e60012, #c40010);
+  color: white;
+  border-color: #e60012;
+  box-shadow: 0 0 12px rgba(230, 0, 18, 0.4);
+}</style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+</head>
+<body class="min-h-screen text-slate-100 selection:bg-red-500 selection:text-white">
+
+  <!-- Top Joy-Con Accent Bar -->
+  <div class="joycon-accent-line w-full"></div>
+
+  <!-- Main Navigation Header -->
+  <a href="/" style="display:block;background:#572019;color:white;padding:12px;text-align:center">← Nintendo Pulse · Arquivo original de setembro de 2026 · Informações históricas sem revalidação</a><header class="border-b border-gray-800/80 bg-[#0d1117]/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#e60012] via-[#ff334b] to-[#0abcf9] flex items-center justify-center shadow-lg shadow-red-950/40">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 2h4a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3V4H7zm1 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm9-5h-4v18h4a5 5 0 0 0 5-5V7a5 5 0 0 0-5-5zm-2 2h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2V4zm2 10a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-white flex items-center gap-1.5">
+              <span>Nintendo</span>
+              <span class="text-red-500">Switch</span>
+              <span class="text-xs bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 px-1.5 py-0.5 rounded-md font-mono">1 & 2</span>
+            </h1>
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Live 08:00
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 font-medium">Monitoramento Analítico Diário — Janela de 24 Horas</p>
+        </div>
+      </div>
+
+      <!-- Historical Date Selector -->
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <label for="date-selector" class="text-xs text-gray-400 font-medium whitespace-nowrap flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Histórico:
+        </label>
+        <select id="date-selector" class="bg-gray-900 border border-gray-700 text-white text-xs rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none w-full sm:w-auto cursor-pointer">
+          <!-- Populated by app.js -->
+        </select>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Hero / Executive Summary -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Highlights Banner -->
+    <div class="feature-card p-6 sm:p-7 rounded-2xl border border-gray-800 mb-8 relative overflow-hidden bg-gradient-to-r from-gray-950 via-[#10141d] to-[#0c1322]">
+      <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-red-600/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-10 -top-10 w-60 h-60 bg-cyan-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-red-600 text-white shadow-sm shadow-red-900/50">
+            Resumo Executivo
+          </span>
+          <span id="day-level-badge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-950 text-emerald-300 border border-emerald-800/40">
+            Nível: Forte
+          </span>
+        </div>
+        <div class="text-xs text-gray-400 flex items-center gap-2 font-mono">
+          <span>Janela:</span>
+          <span id="window-start" class="text-gray-300 font-semibold">15/09/2026 08:00</span>
+          <span>→</span>
+          <span id="window-end" class="text-gray-300 font-semibold">16/09/2026 08:00</span>
+        </div>
+      </div>
+
+      <p id="top-highlight-text" class="text-base sm:text-lg font-medium text-white leading-relaxed max-w-4xl">
+        Carregando destaques do dia...
+      </p>
+
+      <!-- 6 Metrics Counters -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-6 border-t border-gray-800/60">
+        <div class="bg-gray-900/60 p-3 rounded-xl border border-gray-800 flex flex-col">
+          <span class="text-xs text-gray-400">Oficiais</span>
+          <span id="stat-official" class="text-2xl font-extrabold text-emerald-400 mt-1">0</span>
+        </div>
+        <div class="bg-gray-900/60 p-3 rounded-xl border border-gray-800 flex flex-col">
+          <span class="text-xs text-gray-400">Patches & DLC</span>
+          <span id="stat-patches" class="text-2xl font-extrabold text-cyan-400 mt-1">0</span>
+        </div>
+        <div class="bg-gray-900/60 p-3 rounded-xl border border-gray-800 flex flex-col">
+          <span class="text-xs text-gray-400">Técnicas</span>
+          <span id="stat-tech" class="text-2xl font-extrabold text-indigo-400 mt-1">0</span>
+        </div>
+        <div class="bg-gray-900/60 p-3 rounded-xl border border-gray-800 flex flex-col">
+          <span class="text-xs text-gray-400">Problemas</span>
+          <span id="stat-issues" class="text-2xl font-extrabold text-amber-400 mt-1">0</span>
+        </div>
+        <div class="bg-gray-900/60 p-3 rounded-xl border border-gray-800 flex flex-col">
+          <span class="text-xs text-gray-400">Rumores</span>
+          <span id="stat-rumors" class="text-2xl font-extrabold text-purple-400 mt-1">0</span>
+        </div>
+        <div class="bg-gray-900/60 p-3 rounded-xl border border-gray-800 flex flex-col">
+          <span class="text-xs text-gray-400">Deltas (Ontem)</span>
+          <span id="stat-changes" class="text-2xl font-extrabold text-blue-400 mt-1">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-6">
+      
+      <!-- Search Input -->
+      <div class="relative flex-1 max-w-md">
+        <input 
+          id="search-input"
+          type="text" 
+          placeholder="Buscar jogos, franquias, hardware, anúncios..." 
+          class="w-full bg-gray-900/90 border border-gray-800 rounded-xl px-4 py-2.5 pl-10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
+        >
+        <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0 scrollbar-none text-xs">
+        <button class="filter-tab active px-3 py-2 rounded-lg font-medium border border-gray-800 text-gray-300 hover:text-white hover:bg-gray-800 transition-all whitespace-nowrap" data-filter="all">
+          Todos os Itens
+        </button>
+        <button class="filter-tab px-3 py-2 rounded-lg font-medium border border-gray-800 text-gray-300 hover:text-white hover:bg-gray-800 transition-all whitespace-nowrap" data-filter="switch2">
+          Nintendo Switch 2
+        </button>
+        <button class="filter-tab px-3 py-2 rounded-lg font-medium border border-gray-800 text-gray-300 hover:text-white hover:bg-gray-800 transition-all whitespace-nowrap" data-filter="switch1">
+          Nintendo Switch 1
+        </button>
+        <button class="filter-tab px-3 py-2 rounded-lg font-medium border border-gray-800 text-gray-300 hover:text-white hover:bg-gray-800 transition-all whitespace-nowrap" data-filter="franchises">
+          12 Franquias
+        </button>
+        <button class="filter-tab px-3 py-2 rounded-lg font-medium border border-gray-800 text-gray-300 hover:text-white hover:bg-gray-800 transition-all whitespace-nowrap" data-filter="tech">
+          Análise Técnica
+        </button>
+        <button class="filter-tab px-3 py-2 rounded-lg font-medium border border-gray-800 text-gray-300 hover:text-white hover:bg-gray-800 transition-all whitespace-nowrap" data-filter="issues">
+          Problemas
+        </button>
+        <button class="filter-tab px-3 py-2 rounded-lg font-medium border border-gray-800 text-gray-300 hover:text-white hover:bg-gray-800 transition-all whitespace-nowrap" data-filter="releases">
+          Lançamentos
+        </button>
+        <button class="filter-tab px-3 py-2 rounded-lg font-medium border border-gray-800 text-gray-300 hover:text-white hover:bg-gray-800 transition-all whitespace-nowrap" data-filter="markdown">
+          Markdown Bruto
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Dynamic Content Area -->
+    <div id="content-area">
+      <!-- Injected by app.js -->
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-800/80 bg-[#0d1117] py-8 mt-16 text-xs text-gray-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-white font-bold">Nintendo Switch Daily Monitor</span>
+        <span>&bull;</span>
+        <span>Arquivo Histórico Permanente</span>
+        <span>&bull;</span>
+        <span class="text-emerald-400">Vercel Ready</span>
+      </div>
+      <div class="text-gray-400 text-center md:text-right">
+        Execução automática diária às 08:00 com validação de fontes primárias e filtro anti-SEO.
+      </div>
+    </div>
+  </footer>
+
+  <script>// Nintendo Switch 1 & 2 Daily Monitor — Web Application
+let currentReport = null;
+let currentFilter = 'all';
+let currentFranchiseFilter = 'all';
+let searchQuery = '';
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadManifest();
+  setupEventListeners();
+});
+
+async function loadManifest() {
+  try {
+    const res = new Response(JSON.stringify({
+  "reports": [
+    {
+      "date": "2026-09-16",
+      "filename": "2026-09-16.json",
+      "title": "Monitoramento 16/09/2026",
+      "highlight": "Lançamento de Diablo IV no Switch 2, adiamento de 007 First Light para 2027 e patch 26.3 de Minecraft",
+      "level": "Forte",
+      "officialCount": 4,
+      "patchCount": 1,
+      "techCount": 2,
+      "issueCount": 1,
+      "rumorCount": 1,
+      "changesCount": 0
+    }
+  ]
+}));
+    if (!res.ok) throw new Error('Falha ao carregar manifest.json');
+    const data = await res.json();
+    
+    const selector = document.getElementById('date-selector');
+    selector.innerHTML = '';
+    
+    data.reports.forEach((rep, idx) => {
+      const opt = document.createElement('option');
+      opt.value = rep.date;
+      opt.textContent = `${rep.date} — ${rep.title || 'Relatório Diário'}`;
+      if (idx === 0) opt.selected = true;
+      selector.appendChild(opt);
+    });
+
+    if (data.reports.length > 0) {
+      await loadReport(data.reports[0].date);
+    }
+  } catch (err) {
+    console.error(err);
+    document.getElementById('content-area').innerHTML = `
+      <div class="text-center py-16 text-rose-400 bg-rose-950/20 border border-rose-900/50 rounded-xl p-8 max-w-xl mx-auto">
+        <p class="text-lg font-semibold mb-2">Erro ao carregar os dados de monitoramento</p>
+        <p class="text-sm text-gray-400">Verifique se os arquivos JSON em <code>web/data/</code> estão disponíveis.</p>
+      </div>
+    `;
+  }
+}
+
+async function loadReport(date) {
+  try {
+    const res = new Response(JSON.stringify({
+  "date": "2026-09-16",
+  "executionTime": "08:00 (Horário Local)",
+  "window": {
+    "start": "15/09/2026 08:00",
+    "end": "16/09/2026 08:00",
+    "duration": "24 horas"
+  },
+  "summary": {
+    "officialCount": 4,
+    "patchCount": 1,
+    "techCount": 2,
+    "issueCount": 1,
+    "rumorCount": 1,
+    "changesCount": 0,
+    "topHighlight": "Lançamento oficial de Diablo IV: Age of Hatred Collection no Nintendo Switch 2 com modos de 30fps/40fps (120Hz) e instabilidade inicial de login; adiamento oficial de 007 First Light para março de 2027; e lançamento do patch 26.3 de Minecraft.",
+    "dayLevel": "Forte"
+  },
+  "changesFromYesterday": [
+    {
+      "event": "Marco Zero do Sistema",
+      "previousInfo": "Nenhum monitoramento anterior",
+      "newInfo": "Início do histórico permanente diário a partir de 16/09/2026",
+      "cause": "Implantação do sistema autônomo diário",
+      "source": "Sistema de Monitoramento",
+      "date": "16/09/2026",
+      "impact": "Alto"
+    }
+  ],
+  "items": [
+    {
+      "id": "diablo-4-switch-2",
+      "title": "Diablo IV: Age of Hatred Collection",
+      "summary": "A Blizzard Entertainment lançou mundialmente a coletânea contendo o jogo base e as expansões Vessel of Hatred e Lord of Hatred para Nintendo Switch 2 por $69.99.",
+      "platform": "Nintendo Switch 2",
+      "category": "Lançamento",
+      "franchise": "Diablo",
+      "mainSource": "Blizzard Entertainment / Nintendo eShop",
+      "secondarySource": "Nintendo Life / Softonic",
+      "datetime": "15/09/2026 13:00 UTC",
+      "classification": "Oficial",
+      "reliability": "Oficial",
+      "inLast24h": true,
+      "impact": "Alto",
+      "reason": "Primeiro grande RPG de ação 'always-online' de grande porte da Blizzard a estrear na biblioteca do Switch 2 com suporte a 40 FPS e periféricos de PC.",
+      "link": "https://www.nintendolife.com",
+      "technicalDetails": {
+        "modes": [
+          { "mode": "Qualidade", "specs": "1080p portátil / 1440p dinâmico Dock a 30 FPS" },
+          { "mode": "Performance", "specs": "1080p portátil e Dock a 40 FPS (requer TV 120Hz/VRR no Dock)" }
+        ],
+        "features": ["Suporte a mouse e teclado USB", "Interface touch no portátil", "Cross-progression Battle.net"],
+        "storage": "Código em caixa (Code in a box), download de ~78 GB"
+      }
+    },
+    {
+      "id": "007-first-light-delay",
+      "title": "007 First Light — Adiamento da versão Switch 2 para Março de 2027",
+      "summary": "A IO Interactive comunicou oficialmente que a versão para Nintendo Switch 2 de 007 First Light foi adiada para março de 2027, visando otimizações adicionais de desempenho.",
+      "platform": "Nintendo Switch 2",
+      "category": "Adiamento",
+      "franchise": "James Bond / 007",
+      "mainSource": "IO Interactive Press Release",
+      "secondarySource": "IGN / Eurogamer",
+      "datetime": "15/09/2026 16:30 UTC",
+      "classification": "Oficial",
+      "reliability": "Oficial",
+      "inLast24h": true,
+      "impact": "Alto",
+      "reason": "Grande título de espionagem e ação perde a janela de lançamento de 2026 para ajustes de polimento no hardware da Nintendo.",
+      "link": "https://www.ign.com"
+    },
+    {
+      "id": "minecraft-patch-26-3",
+      "title": "Minecraft — Atualização 26.3 'Wilderness Bound'",
+      "summary": "A Mojang Studios disponibilizou o update 26.3 para o Nintendo Switch original, trazendo o novo bioma 'Dappled Forest', novas árvores de choupo, acampamentos abandonados, camas de palha e itens de construção.",
+      "platform": "Nintendo Switch 1",
+      "category": "Patch / Atualização",
+      "franchise": "Minecraft",
+      "mainSource": "Minecraft.net (Mojang)",
+      "secondarySource": "Eurogamer / GamesRadar",
+      "datetime": "15/09/2026 15:00 UTC",
+      "classification": "Oficial",
+      "reliability": "Oficial",
+      "inLast24h": true,
+      "impact": "Médio",
+      "reason": "Atualização substancial de conteúdo mantendo paridade de suporte no Nintendo Switch original.",
+      "link": "https://www.minecraft.net"
+    },
+    {
+      "id": "terranigma-announcement",
+      "title": "Terranigma — Anúncio para Nintendo Switch e Switch 2",
+      "summary": "A publicadora Clear River Games anunciou o relançamento modernizado do clássico cult de RPG de ação Terranigma para Switch e Switch 2, com lançamento marcado para 14/01/2027 e demo jogável na TGS 2026.",
+      "platform": "Cross-Gen (Switch 1 & 2)",
+      "category": "Anúncio",
+      "franchise": "Terranigma",
+      "mainSource": "Clear River Games",
+      "secondarySource": "Famitsu / 4Gamer",
+      "datetime": "16/09/2026 01:00 UTC",
+      "classification": "Oficial",
+      "reliability": "Oficial",
+      "inLast24h": true,
+      "impact": "Médio",
+      "reason": "Resgate histórico de um dos mais celebrados RPGs da era 16-bit com demo pública na Tokyo Game Show 2026.",
+      "link": "https://www.famitsu.com"
+    },
+    {
+      "id": "noroi-ayashi-announcement",
+      "title": "Noroi Ayashi: The ∞th Oddity — Anúncio Oficial",
+      "summary": "A Game Source Entertainment anunciou o jogo de suspense e investigação sobrenatural japonesa para Nintendo Switch 2 e Nintendo Switch.",
+      "platform": "Cross-Gen (Switch 1 & 2)",
+      "category": "Anúncio",
+      "franchise": "Noroi Ayashi",
+      "mainSource": "Game Source Entertainment",
+      "secondarySource": "4Gamer",
+      "datetime": "15/09/2026 10:00 UTC",
+      "classification": "Oficial",
+      "reliability": "Oficial",
+      "inLast24h": true,
+      "impact": "Médio",
+      "reason": "Novo título asiático de suspense com suporte simultâneo para ambas as gerações do console Nintendo.",
+      "link": "https://www.4gamer.net"
+    },
+    {
+      "id": "kemuri-trailer",
+      "title": "KEMURI — Novo Trailer para a Tokyo Game Show 2026",
+      "summary": "O estúdio Unseen divulgou um trailer de gameplay inédito de KEMURI, preparando sua apresentação na TGS 2026 com detalhes das mecânicas de possessão yokai.",
+      "platform": "Nintendo Switch 2",
+      "category": "Trailer",
+      "franchise": "KEMURI",
+      "mainSource": "Unseen Inc.",
+      "secondarySource": "Famitsu",
+      "datetime": "15/09/2026 14:00 UTC",
+      "classification": "Oficial",
+      "reliability": "Oficial",
+      "inLast24h": true,
+      "impact": "Médio",
+      "reason": "Primeiro vislumbre detalhado do combate antes da abertura oficial dos pavilhões da TGS.",
+      "link": "https://www.famitsu.com"
+    },
+    {
+      "id": "mario-kart-tour-final",
+      "title": "Mario Kart Tour — Turnê de Aniversário Final",
+      "summary": "A Nintendo iniciou a última turnê comemorativa de aniversário antes do encerramento oficial dos servidores mobile agendado para 29/09/2026.",
+      "platform": "Mobile / Ecossistema",
+      "category": "Evento",
+      "franchise": "Mario",
+      "mainSource": "Nintendo Mobile PR",
+      "secondarySource": "Nintendo Life",
+      "datetime": "16/09/2026 06:00 UTC",
+      "classification": "Oficial",
+      "reliability": "Oficial",
+      "inLast24h": true,
+      "impact": "Baixo",
+      "reason": "Último evento comemorativo da versão mobile da icônica franquia antes do encerramento de atividades.",
+      "link": "https://www.nintendo.com"
+    }
+  ],
+  "priorityFranchises": [
+    { "name": "Pokémon", "hasUpdate": false, "status": "Sem novidade relevante encontrada nas últimas 24h.", "context": "Parte 2 do Passe de Expansão de Pokopia apresentada no Direct de 09/09." },
+    { "name": "Mario", "hasUpdate": true, "status": "Turnê final de aniversário em Mario Kart Tour iniciada em 16/09/2026; encerramento em 29/09/2026.", "context": "Nenhum novo jogo de Switch 1/2 anunciado nas últimas 24h." },
+    { "name": "Zelda", "hasUpdate": false, "status": "Sem novidade relevante encontrada nas últimas 24h.", "context": "Zelda 40th Anniversary Direct ocorreu em 08/09/2026." },
+    { "name": "Donkey Kong", "hasUpdate": false, "status": "Sem novidade relevante encontrada nas últimas 24h.", "context": "Nenhuma alteração registrada." },
+    { "name": "Dragon Ball", "hasUpdate": false, "status": "Sem novidade relevante encontrada nas últimas 24h.", "context": "DLC Super Limit-Breaking NEO segue sem data anunciada para Switch." },
+    { "name": "Minecraft", "hasUpdate": true, "status": "Lançamento da versão 26.3 ('Wilderness Bound') no Switch 1; versão Switch 2 confirmada para 27/10/2026.", "context": "Adiciona bioma Dappled Forest, novas árvores e itens." },
+    { "name": "Monster Hunter", "hasUpdate": false, "status": "Sem novidade relevante encontrada nas últimas 24h.", "context": "Monster Hunter Wilds confirmado para 04/12/2026 no Switch 2." },
+    { "name": "Kirby", "hasUpdate": false, "status": "Sem novidade relevante encontrada nas últimas 24h.", "context": "Kirby and the World Beyond agendado para a primavera de 2027." },
+    { "name": "GTA", "hasUpdate": false, "status": "Sem novidade relevante encontrada nas últimas 24h.", "context": "GTA 6 sem planos anunciados para plataformas Nintendo." },
+    { "name": "Story of Seasons", "hasUpdate": false, "status": "Sem novidade relevante encontrada nas últimas 24h.", "context": "Game Trial de Grand Bazaar encerrou-se em 06/09/2026." },
+    { "name": "Harvest Moon", "hasUpdate": false, "status": "Sem novidade relevante encontrada nas últimas 24h.", "context": "Nenhuma novidade registrada." },
+    { "name": "Digimon", "hasUpdate": false, "status": "Sem novidade relevante encontrada nas últimas 24h.", "context": "Manutenções de servidores apenas no título para PC Digimon Masters." }
+  ],
+  "technicalAnalysis": [
+    {
+      "game": "Diablo IV: Age of Hatred Collection (Switch 2)",
+      "dockResolution": "1440p dinâmico com reconstrução temporal",
+      "handheldResolution": "1080p nativo",
+      "frameRate": "30 FPS (Qualidade) / 40 FPS (Performance em 120Hz/VRR)",
+      "dockPeripherals": "Suporte a mouse e teclado USB no Dock",
+      "handheldControls": "Navegação por toque em menus e inventário",
+      "storageType": "Code in a Box (~78 GB download)",
+      "onlineRequirement": "Conexão constante obrigatória (Battle.net)"
+    }
+  ],
+  "issuesAndFixes": [
+    {
+      "title": "Instabilidade nos Servidores de Lançamento de Diablo IV (Switch 2)",
+      "game": "Diablo IV",
+      "description": "Filas de até 45 minutos no Battle.net e falha de carregamento da aba 'Season of Hell's Legacy' no Switch 2.",
+      "status": "Corrigido / Hotfixes aplicados pela Blizzard na madrugada de 16/09",
+      "impact": "Alto",
+      "source": "Blizzard Customer Support / Nintendo Life"
+    }
+  ],
+  "rumors": [
+    {
+      "title": "Parceria Exclusiva de Lançamento na TGS 2026 para Switch 2",
+      "summary": "Discussões de comunidade especulando um título japonês exclusivo não anunciado para a transmissão da TGS.",
+      "origin": "Famiboards / Reddit r/GamingLeaksAndRumours",
+      "evidence": "Nenhuma evidência documental ou de classificação etária; apenas lacunas na grade de programação.",
+      "reliability": "Não confirmado (Baixa)",
+      "status": "Em monitoramento"
+    }
+  ],
+  "debunked": [
+    {
+      "title": "Data de Lançamento de 007 First Light em Setembro de 2026",
+      "previous": "Listagens prematuras de varejo apontavam estreia em 16/09/2026",
+      "newFact": "IO Interactive confirmou adiamento oficial para março de 2027",
+      "source": "IO Interactive / IGN",
+      "reliability": "Oficial"
+    }
+  ],
+  "upcomingReleases": [
+    { "date": "16/09/2026", "title": "Another Eden Begins – Switch 2 Edition", "platform": "Switch 2" },
+    { "date": "16/09/2026", "title": "Granblue Fantasy Versus: Rising", "platform": "Switch 2 / Switch" },
+    { "date": "17/09/2026", "title": "Fire Emblem: Fortune's Weave", "platform": "Switch 2" },
+    { "date": "18/09/2026", "title": "LEGO Batman: Legacy of the Dark Knight", "platform": "Switch 2 / Switch" },
+    { "date": "27/10/2026", "title": "Minecraft: Switch 2 Edition (Vibrant Visuals)", "platform": "Switch 2" },
+    { "date": "14/01/2027", "title": "Terranigma", "platform": "Switch 1 & 2" },
+    { "date": "Março/2027", "title": "007 First Light", "platform": "Switch 2" }
+  ],
+  "discardedItems": [
+    { "title": "Suposto Firmware 23.0.1 anunciado para Switch 2", "reason": "Fora das 24h / Falso boato de comunidade. Versão oficial atual permanece 23.0.0 (10/09)." },
+    { "title": "Top 10 Jogos Mais Aguardados do Switch 2 para 2027", "reason": "Artigo de SEO / Opinião sem dados factuais novos." },
+    { "title": "Vídeo no YouTube comentando anúncio de Metroid Ravenous", "reason": "Comentário sobre anúncio já ocorrido no Direct de 09/09." },
+    { "title": "Republicação de notícia sobre vulnerabilidade CVE-2026-82079", "reason": "Notícia reciclada; falha corrigida em 10/09." },
+    { "title": "Rumor anônimo sobre GTA 6 no Switch 2", "reason": "Rumor sem fonte verificável / Clickbait de redes sociais." }
+  ]
+}));
+    if (!res.ok) throw new Error(`Relatório ${date} não encontrado`);
+    currentReport = await res.json();
+    
+    renderExecutiveSummary();
+    renderContent();
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function setupEventListeners() {
+  document.getElementById('date-selector').addEventListener('change', (e) => {
+    loadReport(e.target.value);
+  });
+
+  document.getElementById('search-input').addEventListener('input', (e) => {
+    searchQuery = e.target.value.toLowerCase().trim();
+    renderContent();
+  });
+
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      const target = e.currentTarget;
+      target.classList.add('active');
+      currentFilter = target.dataset.filter;
+      renderContent();
+    });
+  });
+}
+
+function renderExecutiveSummary() {
+  if (!currentReport) return;
+  const s = currentReport.summary;
+  
+  document.getElementById('stat-official').textContent = s.officialCount;
+  document.getElementById('stat-patches').textContent = s.patchCount;
+  document.getElementById('stat-tech').textContent = s.techCount;
+  document.getElementById('stat-issues').textContent = s.issueCount;
+  document.getElementById('stat-rumors').textContent = s.rumorCount;
+  document.getElementById('stat-changes').textContent = s.changesCount;
+  
+  document.getElementById('day-level-badge').textContent = `Nível: ${s.dayLevel}`;
+  document.getElementById('window-start').textContent = currentReport.window.start;
+  document.getElementById('window-end').textContent = currentReport.window.end;
+  document.getElementById('top-highlight-text').textContent = s.topHighlight;
+}
+
+function renderContent() {
+  if (!currentReport) return;
+  const container = document.getElementById('content-area');
+  
+  if (currentFilter === 'markdown') {
+    renderRawMarkdownView(container);
+    return;
+  }
+
+  let html = '';
+
+  // 1. Mudanças desde ontem
+  if (currentReport.changesFromYesterday && currentReport.changesFromYesterday.length > 0 && currentFilter === 'all') {
+    html += `
+      <section class="mb-10">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="text-xl">🔄</span>
+          <h2 class="text-xl font-bold text-white tracking-wide">O que Mudou Desde Ontem</h2>
+          <span class="text-xs bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full font-mono">Deltas Factuais</span>
+        </div>
+        <div class="grid grid-cols-1 gap-4">
+          ${currentReport.changesFromYesterday.map(c => `
+            <div class="feature-card p-5 rounded-xl border border-blue-900/40 bg-gradient-to-r from-blue-950/20 to-transparent">
+              <div class="flex justify-between items-start mb-2">
+                <span class="font-bold text-white text-base">${escapeHtml(c.event)}</span>
+                <span class="text-xs px-2.5 py-1 rounded bg-blue-500/10 text-blue-400 border border-blue-500/30 font-semibold">Impacto: ${escapeHtml(c.impact)}</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm mt-3 pt-3 border-t border-gray-800/60">
+                <div>
+                  <span class="text-xs uppercase text-gray-500 font-semibold block">Informação Anterior</span>
+                  <span class="text-gray-300">${escapeHtml(c.previousInfo)}</span>
+                </div>
+                <div>
+                  <span class="text-xs uppercase text-blue-400 font-semibold block">Nova Informação / Fato</span>
+                  <span class="text-white font-medium">${escapeHtml(c.newInfo)}</span>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `;
+  }
+
+  // Filter items
+  let filteredItems = currentReport.items.filter(item => {
+    // Match search
+    const matchesSearch = !searchQuery || 
+      item.title.toLowerCase().includes(searchQuery) ||
+      item.summary.toLowerCase().includes(searchQuery) ||
+      item.franchise.toLowerCase().includes(searchQuery);
+    
+    if (!matchesSearch) return false;
+
+    // Match tab filter
+    if (currentFilter === 'switch2') return item.platform.includes('Switch 2');
+    if (currentFilter === 'switch1') return item.platform.includes('Switch 1');
+    if (currentFilter === 'crossgen') return item.platform.includes('Cross-Gen');
+    if (currentFilter === 'rumors') return item.classification.toLowerCase().includes('não confirmado') || item.classification.toLowerCase().includes('rumor');
+    
+    return true;
+  });
+
+  if (currentFilter !== 'franchises' && currentFilter !== 'tech' && currentFilter !== 'issues' && currentFilter !== 'releases') {
+    html += `
+      <section class="mb-10">
+        <div class="flex items-center justify-between mb-5">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🎮</span>
+            <h2 class="text-xl font-bold text-white tracking-wide">Acontecimentos e Novidades (${filteredItems.length})</h2>
+          </div>
+          <span class="text-xs text-gray-400">Verificadas dentro das últimas 24 horas</span>
+        </div>
+        
+        ${filteredItems.length === 0 ? `
+          <div class="p-8 text-center text-gray-400 bg-gray-900/40 border border-gray-800 rounded-xl">
+            Nenhum evento encontrado para os filtros selecionados.
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            ${filteredItems.map(item => renderItemCard(item)).join('')}
+          </div>
+        `}
+      </section>
+    `;
+  }
+
+  // Franquias Prioritárias Section
+  if (currentFilter === 'all' || currentFilter === 'franchises') {
+    html += renderFranchisesSection();
+  }
+
+  // Análise Técnica Section
+  if ((currentFilter === 'all' || currentFilter === 'tech') && currentReport.technicalAnalysis) {
+    html += renderTechnicalSection();
+  }
+
+  // Problemas e Correções
+  if ((currentFilter === 'all' || currentFilter === 'issues') && currentReport.issuesAndFixes) {
+    html += renderIssuesSection();
+  }
+
+  // Próximos Lançamentos
+  if ((currentFilter === 'all' || currentFilter === 'releases') && currentReport.upcomingReleases) {
+    html += renderReleasesSection();
+  }
+
+  // Itens Descartados
+  if (currentFilter === 'all' && currentReport.discardedItems) {
+    html += renderDiscardedSection();
+  }
+
+  container.innerHTML = html;
+}
+
+function renderItemCard(item) {
+  const isSwitch2 = item.platform.includes('Switch 2');
+  const platformClass = isSwitch2 ? 'badge-blue' : 'badge-red';
+
+  return `
+    <div class="feature-card p-5 rounded-xl flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs px-2.5 py-1 rounded font-semibold ${platformClass}">
+              ${escapeHtml(item.platform)}
+            </span>
+            <span class="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-300 font-mono">
+              ${escapeHtml(item.category)}
+            </span>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded font-semibold badge-emerald">
+            🟢 ${escapeHtml(item.reliability)}
+          </span>
+        </div>
+
+        <h3 class="text-lg font-bold text-white mb-2 leading-snug hover:text-cyan-400 transition-colors">
+          ${escapeHtml(item.title)}
+        </h3>
+
+        <p class="text-sm text-gray-300 leading-relaxed mb-4">
+          ${escapeHtml(item.summary)}
+        </p>
+
+        ${item.technicalDetails ? `
+          <div class="bg-gray-950/60 p-3 rounded-lg border border-gray-800 text-xs mb-4 space-y-1.5 font-mono">
+            <span class="text-cyan-400 font-bold block text-[11px] uppercase tracking-wider">⚡ Modos Técnicos Confirmados</span>
+            ${item.technicalDetails.modes.map(m => `
+              <div class="flex justify-between text-gray-300">
+                <span class="text-gray-400">${escapeHtml(m.mode)}:</span>
+                <span class="text-white font-medium">${escapeHtml(m.specs)}</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="pt-4 border-t border-gray-800/80 flex items-center justify-between text-xs text-gray-400">
+        <div class="flex flex-col">
+          <span class="text-gray-500">Fonte Primária:</span>
+          <span class="text-gray-300 font-medium">${escapeHtml(item.mainSource)}</span>
+        </div>
+        <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-white font-medium inline-flex items-center gap-1.5 transition-colors">
+          <span>Verificar</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+function renderFranchisesSection() {
+  const franchises = currentReport.priorityFranchises || [];
+  return `
+    <section class="mb-10">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎯</span>
+          <h2 class="text-xl font-bold text-white tracking-wide">12 Franquias Prioritárias</h2>
+        </div>
+        <span class="text-xs text-gray-400">Auditoria individual nas últimas 24h</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        ${franchises.map(f => `
+          <div class="feature-card p-4 rounded-xl border ${f.hasUpdate ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-gray-800'}">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-white text-base">${escapeHtml(f.name)}</span>
+              <span class="text-xs px-2 py-0.5 rounded font-semibold ${f.hasUpdate ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-gray-800 text-gray-400'}">
+                ${f.hasUpdate ? 'Novidade 24h' : 'Sem Novidades'}
+              </span>
+            </div>
+            <p class="text-xs text-gray-300 mb-1 leading-relaxed">${escapeHtml(f.status)}</p>
+            ${f.context ? `<p class="text-[11px] text-gray-500 italic">${escapeHtml(f.context)}</p>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderTechnicalSection() {
+  const tech = currentReport.technicalAnalysis || [];
+  return `
+    <section class="mb-10">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-xl">⚙️</span>
+        <h2 class="text-xl font-bold text-white tracking-wide">Análise Técnica Aprofundada</h2>
+      </div>
+      <div class="grid grid-cols-1 gap-4">
+        ${tech.map(t => `
+          <div class="feature-card p-5 rounded-xl border border-gray-800">
+            <h3 class="text-base font-bold text-cyan-400 mb-3">${escapeHtml(t.game)}</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="bg-gray-950/50 p-2.5 rounded border border-gray-800">
+                <span class="text-gray-500 block">Modo Dock</span>
+                <span class="text-white font-semibold">${escapeHtml(t.dockResolution)}</span>
+              </div>
+              <div class="bg-gray-950/50 p-2.5 rounded border border-gray-800">
+                <span class="text-gray-500 block">Modo Portátil</span>
+                <span class="text-white font-semibold">${escapeHtml(t.handheldResolution)}</span>
+              </div>
+              <div class="bg-gray-950/50 p-2.5 rounded border border-gray-800">
+                <span class="text-gray-500 block">Taxa de Quadros (FPS)</span>
+                <span class="text-emerald-400 font-semibold">${escapeHtml(t.frameRate)}</span>
+              </div>
+              <div class="bg-gray-950/50 p-2.5 rounded border border-gray-800">
+                <span class="text-gray-500 block">Armazenamento</span>
+                <span class="text-amber-400 font-semibold">${escapeHtml(t.storageType)}</span>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderIssuesSection() {
+  const issues = currentReport.issuesAndFixes || [];
+  return `
+    <section class="mb-10">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-xl">⚠️</span>
+        <h2 class="text-xl font-bold text-white tracking-wide">Problemas, Bugs e Correções</h2>
+      </div>
+      <div class="grid grid-cols-1 gap-4">
+        ${issues.map(i => `
+          <div class="feature-card p-5 rounded-xl border border-amber-900/40 bg-amber-950/10">
+            <div class="flex justify-between items-start mb-2">
+              <span class="font-bold text-white text-base">${escapeHtml(i.title)}</span>
+              <span class="text-xs px-2.5 py-1 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 font-semibold">${escapeHtml(i.impact)}</span>
+            </div>
+            <p class="text-sm text-gray-300 mb-3">${escapeHtml(i.description)}</p>
+            <div class="text-xs text-emerald-400 bg-emerald-950/30 p-2.5 rounded border border-emerald-900/40 flex items-center gap-2">
+              <span>Status:</span>
+              <span class="font-semibold text-white">${escapeHtml(i.status)}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderReleasesSection() {
+  const rels = currentReport.upcomingReleases || [];
+  return `
+    <section class="mb-10">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-xl">📅</span>
+        <h2 class="text-xl font-bold text-white tracking-wide">Próximos Lançamentos (30 dias ou alterados nas 24h)</h2>
+      </div>
+      <div class="feature-card rounded-xl overflow-hidden border border-gray-800">
+        <div class="divide-y divide-gray-800/60">
+          ${rels.map(r => `
+            <div class="p-3.5 flex items-center justify-between text-sm hover:bg-gray-900/40 transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-gray-400 bg-gray-950 px-2 py-1 rounded border border-gray-800">${escapeHtml(r.date)}</span>
+                <span class="font-semibold text-white">${escapeHtml(r.title)}</span>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded bg-blue-950 text-blue-300 border border-blue-800/50">${escapeHtml(r.platform)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderDiscardedSection() {
+  const discarded = currentReport.discardedItems || [];
+  return `
+    <section class="mb-10">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-xl">🗑️</span>
+        <h2 class="text-xl font-bold text-white tracking-wide">Itens Descartados pelo Filtro Anti-SEO / Qualidade</h2>
+      </div>
+      <div class="grid grid-cols-1 gap-2.5">
+        ${discarded.map(d => `
+          <div class="feature-card p-3 rounded-lg border border-gray-800/80 flex items-center justify-between text-xs">
+            <span class="text-gray-300 font-medium">${escapeHtml(d.title)}</span>
+            <span class="text-rose-400 bg-rose-950/30 px-2 py-0.5 rounded border border-rose-900/30">${escapeHtml(d.reason)}</span>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderRawMarkdownView(container) {
+  container.innerHTML = `
+    <div class="feature-card p-6 rounded-xl border border-gray-800">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-800">
+        <h3 class="text-lg font-bold text-white">Visualização Direta do Arquivo Markdown</h3>
+        <a href="data:text/markdown;charset=utf-8,${encodeURIComponent("# Monitoramento "+currentReport.date+"\n\n"+currentReport.summary.topHighlight+"\n\n"+currentReport.items.map(x=>"## "+x.title+"\n"+x.summary).join("\n\n"))}" download class="text-xs px-3 py-1.5 rounded bg-red-600 hover:bg-red-500 text-white font-semibold transition-colors">
+          Baixar .md Oficial
+        </a>
+      </div>
+      <p class="text-sm text-gray-400 mb-4">O arquivo oficial deste dia pode ser acessado diretamente em <code>reports/Nintendo_Monitoramento_${currentReport.date}.md</code>.</p>
+      <div class="bg-gray-950 p-4 rounded-lg font-mono text-xs text-gray-300 whitespace-pre-wrap overflow-x-auto max-h-[600px] leading-relaxed">
+# NINTENDO SWITCH 1 & 2 — RELATÓRIO DIÁRIO DE MONITORAMENTO
+Data: ${currentReport.date} às ${currentReport.executionTime}
+Janela: ${currentReport.window.start} até ${currentReport.window.end}
+
+## RESUMO EXECUTIVO
+Novidades oficiais: ${currentReport.summary.officialCount}
+Atualizações/Patches: ${currentReport.summary.patchCount}
+Informações técnicas: ${currentReport.summary.techCount}
+Problemas/correções: ${currentReport.summary.issueCount}
+Rumores relevantes: ${currentReport.summary.rumorCount}
+Destaque: ${currentReport.summary.topHighlight}
+Nível geral: ${currentReport.summary.dayLevel}
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}</script>
+</body>
+</html>
